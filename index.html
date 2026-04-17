@@ -1,0 +1,4362 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soul Reader | 星盤 × 紫微 × 心理學</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@200;300;400&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --accent: #9c27b0;
+      --accent-light: rgba(156, 39, 176, 0.2);
+      --accent-dark: #6a1b9a;
+      --bg-dark: #050508;
+      --bg-card: #0f1419;
+      --text-primary: #ffffff;
+      --text-secondary: #b0b0b0;
+      --border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    body.theme-workplace {
+      --accent: #2196f3;
+      --accent-dark: #1565c0;
+      --accent-light: rgba(33, 150, 243, 0.2);
+    }
+
+    body.theme-romantic {
+      --accent: #e040fb;
+      --accent-dark: #ad1457;
+      --accent-light: rgba(224, 64, 251, 0.2);
+    }
+
+    body.theme-family {
+      --accent: #ff7043;
+      --accent-dark: #d84315;
+      --accent-light: rgba(255, 112, 67, 0.2);
+    }
+
+    /* === SPLASH SCREEN === */
+    #s-splash {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(ellipse at 50% 40%, #120818 0%, #07050e 60%, #050508 100%);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      overflow: hidden;
+      /* display controlled via .screen.active — do NOT set display here */
+    }
+
+    /* Ambient glow behind main content */
+    #s-splash::before {
+      content: '';
+      position: absolute;
+      width: 600px;
+      height: 400px;
+      background: radial-gradient(ellipse, rgba(156,39,176,0.12) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    /* Splash needs flex layout when active */
+    #s-splash.active {
+      display: flex !important;
+    }
+
+    .splash-particles {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      animation: drift 8s infinite linear;
+    }
+    .particle:nth-child(3n) { background: rgba(206,147,216,0.6); }
+    .particle:nth-child(3n+1) { background: rgba(255,255,255,0.3); }
+    .particle:nth-child(3n+2) { background: rgba(244,143,177,0.5); }
+
+    @keyframes drift {
+      0% {
+        transform: translateY(100vh) translateX(0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100vh) translateX(30px);
+        opacity: 0;
+      }
+    }
+
+    .splash-content {
+      text-align: center;
+      z-index: 10;
+      position: relative;
+    }
+
+    .splash-line {
+      position: absolute;
+      width: 60px;
+      height: 1px;
+      background: rgba(156, 39, 176, 0.6);
+      top: 50%;
+      left: 50%;
+      transform: translateX(-50%);
+      animation: lineAppear 1s ease-out forwards;
+    }
+
+    @keyframes lineAppear {
+      from { width: 0; opacity: 0; }
+      to { width: 60px; opacity: 1; }
+    }
+
+    .splash-text {
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-top: 60px;
+    }
+
+    .splash-title {
+      font-size: 108px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      opacity: 0;
+      margin-bottom: 20px;
+      line-height: 1.1;
+    }
+
+    .splash-title.active {
+      animation: titleFade 1.2s ease-in-out forwards;
+    }
+
+    @keyframes titleFade {
+      0% { opacity: 0; transform: translateY(-20px); }
+      50% { opacity: 1; }
+      95% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .splash-subtitle {
+      font-size: 38px;
+      letter-spacing: 0.12em;
+      opacity: 0;
+      margin-bottom: 12px;
+      font-weight: 200;
+      line-height: 1.4;
+      font-family: 'Noto Serif TC', 'Playfair Display', serif;
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .splash-subtitle.active {
+      animation: subtitleFade 1s ease-in-out forwards;
+    }
+
+    @keyframes subtitleFade {
+      0% { opacity: 0; transform: translateY(-10px); }
+      50% { opacity: 1; }
+      95% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .splash-final {
+      font-size: 52px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      opacity: 0;
+      margin-top: 8px;
+      line-height: 1.2;
+      background: linear-gradient(135deg, #ce93d8, #f48fb1, #ffffff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .splash-final.active {
+      animation: finalFade 2.5s ease-in-out forwards;
+    }
+    @keyframes finalFade {
+      0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+      30% { opacity: 1; transform: scale(1) translateY(0); }
+      80% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    @media (max-width: 768px) {
+      .splash-final { font-size: 28px; }
+    }
+    @media (max-width: 480px) {
+      .splash-final { font-size: 22px; }
+    }
+
+    /* === SPLASH BRAND SECTION === */
+    .splash-brand-wrap {
+      display: none;
+      text-align: center;
+      margin-bottom: 36px;
+      animation: brandReveal 1.2s ease-out forwards;
+    }
+
+    @keyframes brandReveal {
+      0% { opacity: 0; transform: translateY(20px); }
+      40% { opacity: 1; }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .splash-brand-icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #ce93d8, #f48fb1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 0.2em;
+    }
+
+    .splash-brand-name {
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      background: linear-gradient(135deg, #ce93d8 0%, #f48fb1 50%, #ffffff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 14px;
+      line-height: 1;
+    }
+
+    .splash-tagline {
+      font-size: 13px;
+      color: rgba(255,255,255,0.45);
+      letter-spacing: 0.12em;
+      line-height: 1.8;
+    }
+
+    @media (max-width: 768px) {
+      .splash-brand-name { font-size: 38px; }
+    }
+    @media (max-width: 480px) {
+      .splash-brand-name { font-size: 30px; }
+      .splash-tagline { font-size: 11px; }
+    }
+
+    .splash-cta {
+      padding: 16px 52px;
+      background: linear-gradient(135deg, #9c27b0, #ce93d8);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      opacity: 0;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 32px rgba(156, 39, 176, 0.4);
+      display: none;
+      position: relative;
+      overflow: hidden;
+    }
+    .splash-cta::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+      pointer-events: none;
+    }
+    .splash-cta.visible {
+      display: inline-block;
+      animation: ctaAppear 0.8s ease-out forwards, ctaPulse 2.5s ease-in-out 1s infinite;
+    }
+
+    .splash-cta:hover {
+      background: linear-gradient(135deg, #7b1fa2, #ba68c8);
+      box-shadow: 0 16px 48px rgba(156, 39, 176, 0.6);
+      transform: translateY(-3px) scale(1.03);
+    }
+
+    @keyframes ctaAppear {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes ctaPulse {
+      0%, 100% { box-shadow: 0 8px 32px rgba(156,39,176,0.4); }
+      50% { box-shadow: 0 8px 48px rgba(206,147,216,0.7), 0 0 0 8px rgba(156,39,176,0.1); }
+    }
+
+    /* === CHARACTER SELF-INTRO OVERLAY === */
+    .char-intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 8000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 56px;
+    }
+    .char-intro-overlay.active {
+      display: flex;
+      animation: overlayIn 0.5s ease-out;
+    }
+    .char-intro-overlay.dismissing {
+      animation: overlayOut 0.4s ease-in forwards;
+    }
+    @keyframes overlayIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes overlayOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    .char-intro-bg-video {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .char-intro-bg-video video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+    .char-intro-veil {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(5,5,8,0.15) 0%,
+        rgba(5,5,8,0.05) 25%,
+        rgba(5,5,8,0.55) 55%,
+        rgba(5,5,8,0.95) 100%
+      );
+    }
+
+    .char-intro-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      max-width: 520px;
+      width: 100%;
+      padding: 0 28px;
+      opacity: 0;
+      transform: translateY(24px);
+      animation: introContentUp 0.7s ease-out 0.35s forwards;
+    }
+    @keyframes introContentUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .char-intro-badge {
+      display: inline-block;
+      padding: 4px 16px;
+      border: 1px solid var(--accent);
+      border-radius: 20px;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+    .char-intro-name {
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: white;
+      margin-bottom: 4px;
+      line-height: 1;
+    }
+    .char-intro-role {
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      color: rgba(255,255,255,0.45);
+      margin-bottom: 22px;
+      text-transform: uppercase;
+    }
+    .char-intro-speech {
+      font-size: 15px;
+      line-height: 2;
+      color: rgba(255,255,255,0.88);
+      white-space: pre-line;
+      min-height: 72px;
+      margin-bottom: 28px;
+      font-weight: 300;
+    }
+
+    .char-intro-skip {
+      padding: 11px 36px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 50px;
+      color: white;
+      font-size: 14px;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      transition: all 0.25s;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .char-intro-skip:hover {
+      background: rgba(255,255,255,0.18);
+      border-color: rgba(255,255,255,0.5);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 480px) {
+      .char-intro-name { font-size: 38px; }
+      .char-intro-speech { font-size: 14px; }
+    }
+
+    /* === SCREEN MANAGEMENT === */
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* === COMMON LAYOUT === */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .header h1 {
+      font-size: 32px;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--accent), #bb86fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header p {
+      color: var(--text-secondary);
+      font-size: 14px;
+      letter-spacing: 0.05em;
+    }
+
+    /* === SCENARIO PICKER === */
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .scenario-card {
+      padding: 24px;
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .scenario-card:hover {
+      border-color: var(--accent);
+      background: rgba(156, 39, 176, 0.1);
+      transform: translateY(-4px);
+    }
+
+    .scenario-card.active {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .scenario-card .emoji {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    .scenario-card .name {
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .scenario-card .desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* === FORM STYLES === */
+    .form-wrapper {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 32px;
+      border: 1px solid var(--border-color);
+    }
+
+    .form-header {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 32px;
+    }
+
+    .form-header-avatar {
+      flex-shrink: 0;
+    }
+
+    .form-header-text h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
+
+    .form-header-text p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-primary);
+    }
+
+    .form-group label em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--text-secondary);
+      margin-left: 8px;
+      text-transform: none;
+    }
+
+    .form-group input[type="date"],
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .form-group input[type="date"]:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: rgba(156, 39, 176, 0.1);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .checkbox-group {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .checkbox-item:hover {
+      background: rgba(156, 39, 176, 0.15);
+      border-color: var(--accent);
+    }
+
+    .checkbox-item input[type="checkbox"],
+    .checkbox-item input[type="radio"] {
+      margin-right: 12px;
+      cursor: pointer;
+    }
+
+    .checkbox-item label {
+      flex: 1;
+      margin: 0;
+      cursor: pointer;
+      font-weight: normal;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    /* Chart Upload Area */
+    .chart-upload-area {
+      padding: 24px;
+      background: rgba(156, 39, 176, 0.05);
+      border: 2px dashed var(--accent);
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 24px;
+    }
+
+    .chart-upload-area:hover {
+      background: rgba(156, 39, 176, 0.1);
+      border-color: var(--accent-light);
+    }
+
+    .chart-upload-area .upload-icon {
+      font-size: 36px;
+      margin-bottom: 12px;
+    }
+
+    .chart-upload-area p {
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .chart-upload-area .upload-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .chart-upload-area input[type="file"] {
+      display: none;
+    }
+
+    #chartPreview {
+      margin-top: 12px;
+      max-width: 100%;
+    }
+
+    #chartPreview img {
+      max-width: 100%;
+      max-height: 200px;
+      border-radius: 8px;
+      margin-top: 12px;
+    }
+
+    /* === BUTTONS === */
+    .btn {
+      padding: 14px 32px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: #fff;
+      background: rgba(255,255,255,0.13);
+    }
+    .btn:hover { background: rgba(255,255,255,0.2); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      width: 100%;
+      margin-top: 24px;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      box-shadow: 0 8px 24px rgba(156, 39, 176, 0.3);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .btn-secondary:hover {
+      background: var(--accent-light);
+    }
+
+    /* === LOADING SCREEN === */
+    .loading-spinner {
+      width: 60px;
+      height: 60px;
+      border: 3px solid var(--border-color);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 24px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    /* === RESULT SCREEN === */
+    .result-section {
+      margin-bottom: 32px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      animation: slideIn 0.6s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-section h2 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .narrator-bubble {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .narrator-avatar {
+      flex-shrink: 0;
+    }
+
+    .narrator-text {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 16px;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent);
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text-primary);
+      white-space: pre-line;  /* preserve newlines in narrator text */
+    }
+
+    .narrator-text strong {
+      color: var(--accent);
+    }
+
+    .narrator-text em {
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+
+    /* Mini face CSS */
+    .mini-face {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mini-aria, .mini-tina {
+      background: linear-gradient(135deg, #0d2a56, #1a3a6a);
+      border: 2px solid rgba(33, 150, 243, 0.5);
+    }
+
+    .mini-luna, .mini-darren {
+      background: linear-gradient(135deg, #2d0a3a, #4a1060);
+      border: 2px solid rgba(224, 64, 251, 0.5);
+    }
+
+    .mini-sage {
+      background: linear-gradient(135deg, #2a1408, #3a1e08);
+      border: 2px solid rgba(255, 183, 77, 0.5);
+    }
+
+    .mini-face video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      border-radius: 50%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 2;
+    }
+
+    .mini-face::before {
+      content: '';
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: white;
+      border-radius: 50%;
+      top: 40%;
+      left: 30%;
+      box-shadow: 0 2px 4px rgba(255, 255, 255, 0.6);
+      z-index: 1;
+    }
+
+    .mini-face::after {
+      content: '';
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: white;
+      border-radius: 50%;
+      top: 40%;
+      right: 30%;
+      box-shadow: 0 2px 4px rgba(255, 255, 255, 0.6);
+      z-index: 1;
+    }
+
+    /* When video is present, video sits above pseudo-element "eyes" */
+    .mini-face:has(video)::before,
+    .mini-face:has(video)::after {
+      display: none;
+    }
+
+    .state-indicator {
+      display: inline-block;
+      padding: 8px 16px;
+      background: var(--accent-light);
+      border: 1px solid var(--accent);
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .zodiac-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .zodiac-item {
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .zodiac-item .sign {
+      font-weight: 600;
+      color: var(--accent);
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .zodiac-item .detail {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .attachment-timeline {
+      position: relative;
+      padding-left: 24px;
+    }
+
+    .attachment-timeline .item {
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .attachment-timeline .item:last-child {
+      border-bottom: none;
+    }
+
+    .attachment-timeline .item strong {
+      color: var(--accent);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .attachment-timeline .item::before {
+      content: '';
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: var(--accent);
+      border: 2px solid var(--bg-dark);
+      border-radius: 50%;
+      left: -18px;
+      top: 6px;
+    }
+
+    /* === CHAT/FOLLOW-UP SECTION === */
+    .follow-up-section {
+      margin-top: 32px;
+      padding: 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+    }
+
+    .follow-up-section h3 {
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+
+    .follow-up-questions {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .follow-up-btn {
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 14px;
+      transition: all 0.2s ease;
+      color: var(--text-primary);
+    }
+
+    .follow-up-btn:hover {
+      background: rgba(156, 39, 176, 0.15);
+      border-color: var(--accent);
+    }
+
+    .follow-up-chat {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .chat-message {
+      margin-bottom: 16px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .chat-message.user {
+      border-left-color: var(--text-secondary);
+      margin-left: 20px;
+      background: rgba(156, 39, 176, 0.1);
+    }
+
+    .chat-input-wrapper {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chat-input-wrapper input {
+      flex: 1;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+
+    .chat-input-wrapper input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: rgba(156, 39, 176, 0.1);
+    }
+
+    .chat-input-wrapper button {
+      padding: 10px 16px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    /* === NEXT STEPS SECTION === */
+    .next-steps {
+      padding: 24px;
+      background: linear-gradient(135deg, var(--accent-light), rgba(255, 255, 255, 0.02));
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      margin-top: 32px;
+    }
+
+    .next-steps h3 {
+      color: var(--accent);
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 16px;
+    }
+
+    .next-steps-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .next-steps-item {
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 6px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .next-steps-item strong {
+      color: var(--accent);
+      display: inline;
+    }
+
+    /* === INTERACTION GUIDE === */
+    .interaction-guide {
+      padding: 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      margin-top: 32px;
+    }
+
+    .interaction-guide h3 {
+      color: var(--accent);
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 16px;
+    }
+
+    .interaction-guide-item {
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .interaction-guide-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .interaction-guide-item strong {
+      color: var(--accent);
+    }
+
+    /* === MUSIC PLAYER === */
+    .music-player-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 56px;
+      height: 56px;
+      background: var(--accent);
+      border: none;
+      border-radius: 50%;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      box-shadow: 0 4px 16px rgba(156, 39, 176, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .music-player-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 8px 24px rgba(156, 39, 176, 0.5);
+    }
+
+    .music-player-card {
+      position: fixed;
+      bottom: 100px;
+      right: 24px;
+      width: 320px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      z-index: 101;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+      display: none;
+    }
+
+    .music-player-card.active {
+      display: block;
+      animation: slideUp 0.3s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .music-player-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .music-player-header h4 {
+      font-size: 14px;
+      margin: 0;
+      color: var(--accent);
+    }
+
+    .music-player-close {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .music-player-info {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .music-player-iframe {
+      width: 100%;
+      height: 80px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    /* === CHARACTER SELECTION SCREEN === */
+    .char-intro-video-wrap {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto 28px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    .char-intro-video-wrap video {
+      width: 100%;
+      display: block;
+    }
+
+    #s-char .container {
+      max-width: 1000px;
+    }
+
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 40px;
+    }
+
+    .char-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: 20px;
+      padding: 32px 24px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.35s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .char-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      border-radius: 18px;
+    }
+
+    .char-card.tina::before { background: radial-gradient(ellipse at top, rgba(33,150,243,0.2) 0%, transparent 70%); }
+    .char-card.darren::before { background: radial-gradient(ellipse at top, rgba(224,64,251,0.2) 0%, transparent 70%); }
+    .char-card.sage::before { background: radial-gradient(ellipse at top, rgba(255,112,67,0.2) 0%, transparent 70%); }
+
+    .char-card:hover, .char-card.selected {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+
+    .char-card.tina:hover, .char-card.tina.selected { border-color: #2196f3; }
+    .char-card.darren:hover, .char-card.darren.selected { border-color: #e040fb; }
+    .char-card.sage:hover, .char-card.sage.selected { border-color: #ff7043; }
+
+    .char-card:hover::before, .char-card.selected::before { opacity: 1; }
+
+    /* Character Portrait Figures */
+    .char-portrait {
+      width: 140px;
+      height: 200px;
+      margin: 0 auto 24px;
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .char-portrait video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* TINA - workplace, female, navy professional */
+    .portrait-tina {
+      position: relative;
+      width: 140px;
+      height: 180px;
+    }
+    .portrait-tina .body {
+      position: absolute;
+      bottom: 0; left: 10px;
+      width: 120px; height: 90px;
+      background: #1a237e;
+      border-radius: 12px 12px 0 0;
+    }
+    .portrait-tina .collar {
+      position: absolute;
+      bottom: 78px; left: 44px;
+      width: 52px; height: 28px;
+      background: #fff;
+      clip-path: polygon(25% 0%, 75% 0%, 100% 100%, 0% 100%);
+    }
+    .portrait-tina .neck {
+      position: absolute;
+      bottom: 90px; left: 55px;
+      width: 30px; height: 22px;
+      background: #e8c5a0;
+      border-radius: 4px;
+    }
+    .portrait-tina .head {
+      position: absolute;
+      bottom: 108px; left: 35px;
+      width: 70px; height: 75px;
+      background: #e8c5a0;
+      border-radius: 50% 50% 45% 45%;
+    }
+    .portrait-tina .hair {
+      position: absolute;
+      bottom: 165px; left: 28px;
+      width: 84px; height: 55px;
+      background: #1a1a2e;
+      border-radius: 50% 50% 20% 20%;
+    }
+    .portrait-tina .hair-side-l {
+      position: absolute;
+      bottom: 130px; left: 30px;
+      width: 18px; height: 50px;
+      background: #1a1a2e;
+      border-radius: 0 0 10px 10px;
+    }
+    .portrait-tina .hair-side-r {
+      position: absolute;
+      bottom: 130px; right: 30px;
+      width: 18px; height: 50px;
+      background: #1a1a2e;
+      border-radius: 0 0 10px 10px;
+    }
+    .portrait-tina .eye-l, .portrait-tina .eye-r {
+      position: absolute;
+      bottom: 147px;
+      width: 10px; height: 10px;
+      background: #2c2c2c;
+      border-radius: 50%;
+    }
+    .portrait-tina .eye-l { left: 56px; }
+    .portrait-tina .eye-r { right: 56px; }
+    .portrait-tina .eye-l::after, .portrait-tina .eye-r::after {
+      content: '';
+      position: absolute;
+      top: 1px; left: 2px;
+      width: 4px; height: 4px;
+      background: white;
+      border-radius: 50%;
+    }
+    .portrait-tina .smile {
+      position: absolute;
+      bottom: 133px; left: 58px;
+      width: 24px; height: 12px;
+      border: 2px solid #c9816a;
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+    }
+    .portrait-tina .badge {
+      position: absolute;
+      bottom: 60px; right: 18px;
+      width: 24px; height: 30px;
+      background: #e3f2fd;
+      border-radius: 3px;
+      border: 1px solid #90caf9;
+    }
+
+    /* DARREN - romantic, male, warm-toned */
+    .portrait-darren {
+      position: relative;
+      width: 140px;
+      height: 180px;
+    }
+    .portrait-darren .body {
+      position: absolute;
+      bottom: 0; left: 8px;
+      width: 124px; height: 90px;
+      background: #4a148c;
+      border-radius: 12px 12px 0 0;
+    }
+    .portrait-darren .shirt {
+      position: absolute;
+      bottom: 20px; left: 30px;
+      width: 80px; height: 60px;
+      background: #7b1fa2;
+      border-radius: 8px 8px 0 0;
+    }
+    .portrait-darren .neck {
+      position: absolute;
+      bottom: 90px; left: 55px;
+      width: 30px; height: 22px;
+      background: #d4956a;
+      border-radius: 4px;
+    }
+    .portrait-darren .head {
+      position: absolute;
+      bottom: 108px; left: 32px;
+      width: 76px; height: 80px;
+      background: #d4956a;
+      border-radius: 50% 50% 42% 42%;
+    }
+    .portrait-darren .hair {
+      position: absolute;
+      bottom: 175px; left: 30px;
+      width: 80px; height: 32px;
+      background: #3e2723;
+      border-radius: 50% 50% 20% 20%;
+    }
+    .portrait-darren .eye-l, .portrait-darren .eye-r {
+      position: absolute;
+      bottom: 150px;
+      width: 11px; height: 10px;
+      background: #2c2c2c;
+      border-radius: 50%;
+    }
+    .portrait-darren .eye-l { left: 52px; }
+    .portrait-darren .eye-r { right: 52px; }
+    .portrait-darren .eye-l::after, .portrait-darren .eye-r::after {
+      content: '';
+      position: absolute;
+      top: 1px; left: 2px;
+      width: 4px; height: 4px;
+      background: white;
+      border-radius: 50%;
+    }
+    .portrait-darren .smile {
+      position: absolute;
+      bottom: 134px; left: 54px;
+      width: 28px; height: 14px;
+      border: 2px solid #a0614a;
+      border-top: none;
+      border-radius: 0 0 14px 14px;
+    }
+
+    /* SAGE - family, older male, warm grey */
+    .portrait-sage {
+      position: relative;
+      width: 140px;
+      height: 180px;
+    }
+    .portrait-sage .body {
+      position: absolute;
+      bottom: 0; left: 8px;
+      width: 124px; height: 90px;
+      background: #37474f;
+      border-radius: 12px 12px 0 0;
+    }
+    .portrait-sage .vest {
+      position: absolute;
+      bottom: 20px; left: 26px;
+      width: 88px; height: 65px;
+      background: #546e7a;
+      border-radius: 8px 8px 0 0;
+      clip-path: polygon(15% 0%, 85% 0%, 100% 100%, 0% 100%);
+    }
+    .portrait-sage .neck {
+      position: absolute;
+      bottom: 90px; left: 55px;
+      width: 30px; height: 22px;
+      background: #c9a87c;
+      border-radius: 4px;
+    }
+    .portrait-sage .head {
+      position: absolute;
+      bottom: 108px; left: 32px;
+      width: 76px; height: 80px;
+      background: #c9a87c;
+      border-radius: 50% 50% 42% 42%;
+    }
+    .portrait-sage .hair {
+      position: absolute;
+      bottom: 178px; left: 30px;
+      width: 80px; height: 22px;
+      background: #9e9e9e;
+      border-radius: 50% 50% 10% 10%;
+    }
+    .portrait-sage .beard {
+      position: absolute;
+      bottom: 114px; left: 38px;
+      width: 64px; height: 22px;
+      background: #bdbdbd;
+      border-radius: 0 0 30px 30px;
+      opacity: 0.8;
+    }
+    .portrait-sage .eye-l, .portrait-sage .eye-r {
+      position: absolute;
+      bottom: 151px;
+      width: 10px; height: 9px;
+      background: #4e342e;
+      border-radius: 50%;
+    }
+    .portrait-sage .eye-l { left: 52px; }
+    .portrait-sage .eye-r { right: 52px; }
+    .portrait-sage .eye-l::after, .portrait-sage .eye-r::after {
+      content: '';
+      position: absolute;
+      top: 1px; left: 2px;
+      width: 3px; height: 3px;
+      background: white;
+      border-radius: 50%;
+    }
+    .portrait-sage .wrinkle-l, .portrait-sage .wrinkle-r {
+      position: absolute;
+      bottom: 146px;
+      width: 12px; height: 1px;
+      background: rgba(0,0,0,0.2);
+    }
+    .portrait-sage .wrinkle-l { left: 42px; transform: rotate(-15deg); }
+    .portrait-sage .wrinkle-r { right: 42px; transform: rotate(15deg); }
+    .portrait-sage .smile {
+      position: absolute;
+      bottom: 132px; left: 54px;
+      width: 28px; height: 12px;
+      border: 2px solid #8d6e63;
+      border-top: none;
+      border-radius: 0 0 14px 14px;
+    }
+
+    .char-name {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: 0.05em;
+    }
+    .char-card.tina .char-name { color: #64b5f6; }
+    .char-card.darren .char-name { color: #ce93d8; }
+    .char-card.sage .char-name { color: #ff8a65; }
+
+    .char-role {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .char-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .char-quote {
+      font-style: italic;
+      font-size: 13px;
+      color: var(--text-secondary);
+      padding: 12px;
+      border-left: 2px solid var(--border-color);
+      margin-top: 12px;
+      text-align: left;
+    }
+    .char-card.tina .char-quote { border-color: #2196f3; }
+    .char-card.darren .char-quote { border-color: #e040fb; }
+    .char-card.sage .char-quote { border-color: #ff7043; }
+
+    .char-select-badge {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 8px 20px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      transition: all 0.3s ease;
+    }
+    .char-card.tina:hover .char-select-badge, .char-card.tina.selected .char-select-badge {
+      background: #2196f3;
+      border-color: #2196f3;
+      color: white;
+    }
+    .char-card.darren:hover .char-select-badge, .char-card.darren.selected .char-select-badge {
+      background: #e040fb;
+      border-color: #e040fb;
+      color: white;
+    }
+    .char-card.sage:hover .char-select-badge, .char-card.sage.selected .char-select-badge {
+      background: #ff7043;
+      border-color: #ff7043;
+      color: white;
+    }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 900px) {
+      .char-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+      .char-card {
+        padding: 20px 12px;
+      }
+      .char-portrait {
+        width: 100px;
+        height: auto;
+      }
+      .char-portrait img,
+      .char-portrait video {
+        width: 100px !important;
+        height: 130px !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 24px 16px;
+      }
+
+      .header h1 {
+        font-size: 24px;
+      }
+
+      .form-wrapper {
+        padding: 20px;
+      }
+
+      .scenario-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .char-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .char-card {
+        padding: 24px 20px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        text-align: left;
+      }
+
+      .char-portrait {
+        flex-shrink: 0;
+        width: 80px;
+        height: auto;
+        margin: 0;
+      }
+      .char-portrait img,
+      .char-portrait video {
+        width: 80px !important;
+        height: 104px !important;
+        display: block;
+      }
+
+      .char-quote {
+        display: none;
+      }
+
+      .splash-title {
+        font-size: 48px;
+      }
+
+      .splash-subtitle {
+        font-size: 22px;
+        letter-spacing: 0.08em;
+      }
+
+      .music-player-btn {
+        bottom: 16px;
+        right: 16px;
+      }
+
+      .music-player-card {
+        bottom: 80px;
+        right: 16px;
+        left: 16px;
+        width: auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .splash-title {
+        font-size: 36px;
+      }
+      .splash-subtitle {
+        font-size: 18px;
+        letter-spacing: 0.06em;
+      }
+      .char-card {
+        flex-direction: column;
+        text-align: center;
+      }
+      .char-portrait img,
+      .char-portrait video {
+        width: 70px !important;
+        height: 91px !important;
+      }
+    }
+
+    /* ===== MOBILE RESULT SCREEN FIXES ===== */
+    @media (max-width: 640px) {
+      /* Result sections */
+      .result-section {
+        padding: 16px 14px;
+        margin-bottom: 20px;
+        border-radius: 10px;
+      }
+      .result-section h2 {
+        font-size: 15px;
+        margin-bottom: 12px;
+      }
+
+      /* Narrator bubble */
+      .narrator-bubble {
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .narrator-text {
+        font-size: 13px;
+        line-height: 1.75;
+        padding: 12px;
+      }
+      .mini-face {
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+      }
+
+      /* Chart thumbnail images — full width on mobile */
+      .chart-img-thumb {
+        max-width: 100% !important;
+        max-height: 160px !important;
+        width: 100%;
+      }
+
+      /* Planet cards */
+      .planet-card {
+        font-size: 13px;
+        padding: 12px !important;
+      }
+
+      /* Step navigation buttons */
+      .step-btn {
+        padding: 10px 16px !important;
+        font-size: 13px !important;
+      }
+
+      /* Step nav row */
+      .step-nav {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      /* Summary section */
+      #summarySection {
+        padding: 18px 14px !important;
+      }
+
+      /* Form */
+      .form-wrapper {
+        padding: 16px 14px;
+      }
+      .form-group label {
+        font-size: 13px;
+      }
+
+      /* Button row in results */
+      .result-actions {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .result-actions .btn {
+        width: 100%;
+        text-align: center;
+      }
+
+      /* Upload chart preview on mobile */
+      .chart-upload-area {
+        padding: 12px !important;
+      }
+
+      /* Uploaded chart image containers — stack vertically */
+      .uploaded-charts-row {
+        flex-direction: column !important;
+      }
+      .uploaded-charts-row > div {
+        width: 100% !important;
+      }
+      .uploaded-charts-row img {
+        max-width: 100% !important;
+        max-height: 180px !important;
+      }
+    }
+
+    /* === INSUFFICIENT INFO INTERSTITIAL === */
+    .info-interstitial {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(5, 5, 8, 0.95);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .info-interstitial.hidden {
+      display: none;
+    }
+
+    .info-dialog {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 32px;
+      max-width: 500px;
+      text-align: center;
+    }
+
+    .info-dialog h2 {
+      color: var(--accent);
+      margin-bottom: 16px;
+      font-size: 20px;
+    }
+
+    .info-dialog p {
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+
+    .info-questions {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .info-question-btn {
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .info-question-btn:hover {
+      background: var(--accent-light);
+      border-color: var(--accent);
+    }
+
+    .info-skip-btn {
+      background: transparent;
+      border: 1px solid var(--text-secondary);
+      color: var(--text-secondary);
+      padding: 10px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .info-skip-btn:hover {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+    }
+
+    /* ===== GALAXY CANVAS ===== */
+    #galaxyCanvas {
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+    }
+    #s-splash .splash-particles { display: none; }
+    #s-splash > div, #s-splash > button { position: relative; z-index: 1; }
+
+    /* ===== BACK BUTTON ===== */
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: rgba(255,255,255,0.65);
+      padding: 8px 18px; border-radius: 50px; font-size: 13px;
+      cursor: pointer; letter-spacing: 0.05em;
+      transition: all 0.2s; margin-bottom: 20px;
+      backdrop-filter: blur(8px);
+    }
+    .back-btn:hover { background: rgba(255,255,255,0.12); color: white; transform: translateX(-2px); }
+
+    /* ===== 3D IP SIDEBAR ===== */
+    .result-convo-wrap { display: flex; gap: 20px; align-items: flex-start; }
+    .result-ip-sidebar {
+      width: 130px; flex-shrink: 0;
+      position: sticky; top: 20px; align-self: flex-start;
+    }
+    .result-ip-card-inner {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px; padding: 10px;
+      transform: perspective(500px) rotateY(-10deg) rotateX(4deg);
+      box-shadow: 18px 10px 35px rgba(0,0,0,0.55),
+                  -1px -1px 0 rgba(255,255,255,0.06) inset;
+      transition: transform 0.4s ease; backdrop-filter: blur(10px);
+    }
+    .result-ip-card-inner:hover {
+      transform: perspective(500px) rotateY(-5deg) rotateX(2deg);
+    }
+    .result-ip-video {
+      width: 100%; aspect-ratio: 9/16; border-radius: 10px;
+      overflow: hidden; margin-bottom: 8px; background: rgba(0,0,0,0.3);
+    }
+    .result-ip-video video {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center 12%;
+    }
+    .result-ip-name {
+      text-align: center; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.12em; color: rgba(255,255,255,0.85); margin-bottom: 4px;
+    }
+    .result-ip-status {
+      text-align: center; font-size: 10px;
+      color: var(--accent); letter-spacing: 0.05em;
+    }
+    .result-main-content { flex: 1; min-width: 0; }
+    @media (max-width: 620px) {
+      .result-convo-wrap { flex-direction: column; }
+      .result-ip-sidebar { width: 100%; position: static; }
+      .result-ip-card-inner {
+        transform: none !important;
+        display: flex; align-items: center; gap: 14px; padding: 10px 14px;
+      }
+      .result-ip-video { width: 52px; height: 74px; aspect-ratio: auto; flex-shrink: 0; margin-bottom: 0; }
+      .result-ip-name, .result-ip-status { text-align: left; }
+    }
+
+    /* ===== TYPEWRITER NARRATOR ===== */
+    .narrator-text.tw-pending { opacity: 0; }
+    .narrator-text.tw-active { opacity: 1; }
+
+    /* ===== CHAT MESSAGES ===== */
+    .chat-msg-user {
+      background: rgba(255,255,255,0.06); padding: 10px 14px;
+      border-radius: 12px; font-size: 14px; margin-bottom: 10px;
+      text-align: right; border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.8);
+    }
+    .chat-msg-ai {
+      background: rgba(156,39,176,0.08); padding: 14px; border-radius: 12px;
+      font-size: 14px; margin-bottom: 14px;
+      border: 1px solid rgba(156,39,176,0.2); line-height: 1.75;
+    }
+    .chat-ai-name {
+      font-size: 11px; color: var(--accent); margin-bottom: 6px;
+      font-weight: 700; letter-spacing: 0.1em;
+    }
+    .chat-thinking {
+      display: flex; gap: 4px; align-items: center;
+      padding: 12px 14px; margin-bottom: 12px;
+    }
+    .chat-thinking span {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent); opacity: 0;
+      animation: tDot 1.4s infinite;
+    }
+    .chat-thinking span:nth-child(2) { animation-delay: 0.2s; }
+    .chat-thinking span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes tDot {
+      0%,80%,100% { opacity:0.15; transform:scale(0.8); }
+      40% { opacity:1; transform:scale(1.2); }
+    }
+
+    /* ===== API KEY BUTTON ===== */
+    .api-key-btn {
+      position: fixed; bottom: 80px; right: 16px;
+      width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.35); font-size: 14px;
+      cursor: pointer; z-index: 998; display: flex;
+      align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .api-key-btn:hover { background: rgba(255,255,255,0.1); color: white; }
+    .api-modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.82); z-index: 20000;
+      align-items: center; justify-content: center;
+    }
+    .api-modal-overlay.open { display: flex; }
+    .api-modal {
+      background: #141420; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px; padding: 28px; max-width: 380px; width: 90%;
+    }
+    .api-modal h3 { color: white; font-size: 17px; margin-bottom: 10px; }
+    .api-modal p { color: rgba(255,255,255,0.55); font-size: 13px; margin-bottom: 14px; line-height: 1.6; }
+    .api-modal input {
+      width: 100%; background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 8px;
+      padding: 10px 14px; color: white; font-size: 13px; font-family: monospace;
+      margin-bottom: 14px;
+    }
+    .api-modal-btns { display: flex; gap: 10px; }
+
+    /* ===== VIDEO PORTRAIT FIX ===== */
+    .char-portrait video { object-position: center 10% !important; }
+    .char-intro-bg-video video { object-position: center 12% !important; }
+
+    /* ===== COVER BG VIDEO ===== */
+    #splashCoverVideo {
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: cover; z-index: 0;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    /* dark overlay to keep text readable */
+    #s-splash::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(5,5,8,0.55) 0%, rgba(5,5,8,0.3) 50%, rgba(5,5,8,0.6) 100%);
+      z-index: 0; pointer-events: none;
+    }
+
+  </style>
+</head>
+<body>
+  <!-- SPLASH SCREEN -->
+  <div id="s-splash" class="screen active">
+    <canvas id="galaxyCanvas"></canvas>
+    <video id="splashCoverVideo" autoplay loop muted playsinline>
+      <source src="cover-bg.mp4" type="video/mp4">
+    </video>
+    <div class="splash-particles" id="splashParticles"></div>
+    <div class="splash-content">
+      <div class="splash-line"></div>
+      <div class="splash-text">
+        <div class="splash-title">在混亂的世界中</div>
+        <div class="splash-title">不被別人看見的你</div>
+        <div class="splash-subtitle">在人生這場遊戲</div>
+        <div class="splash-subtitle">你扮演什麼角色</div>
+        <div class="splash-final">那你有很懂你自己嗎？</div>
+      </div>
+      <div class="splash-brand-wrap">
+        <div class="splash-brand-icon">✦</div>
+        <div class="splash-brand-name">Soul Reader</div>
+        <div class="splash-tagline">星盤 × 紫微 × 心理學<br>只有你可以更認識你自己</div>
+      </div>
+      <button class="splash-cta" onclick="startApp()">開始探索 →</button>
+    </div>
+  </div>
+
+  <!-- CHARACTER SELECTION SCREEN -->
+  <div id="s-char" class="screen">
+    <div class="container">
+      <button class="back-btn" onclick="goToSplash()">← 返回首頁</button>
+      <div class="header">
+        <h1>Soul Reader</h1>
+        <p>選擇陪你自我探索的引導師</p>
+      </div>
+      <div class="char-intro-video-wrap">
+        <video autoplay loop muted playsinline style="object-position:center 15%;">
+          <source src="char-intro.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="char-grid">
+
+        <!-- TINA — Workplace -->
+        <div class="char-card tina" onclick="selectCharacter('tina')" style="position:relative;">
+          <div style="position:absolute;top:10px;left:10px;z-index:5;background:#2196f3;color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:50px;letter-spacing:1px;">💼 職場情境</div>
+          <div class="char-portrait">
+            <video autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;display:block;object-position:center 10%;"><source src="char-tina-portrait.mp4" type="video/mp4"></video>
+          </div>
+          <div class="char-name">TINA</div>
+          <div class="char-role">職場心理師 · 自我探索引導師</div>
+          <div class="char-desc">帶你解析職場中你的行為模式，認識那個在壓力下真實的你。</div>
+          <div class="char-quote">「你在會議室裡的沉默，其實是在說另一件事。」</div>
+          <div class="char-select-badge">選擇 TINA →</div>
+        </div>
+
+        <!-- DARREN — Romantic -->
+        <div class="char-card darren" onclick="selectCharacter('darren')" style="position:relative;">
+          <div style="position:absolute;top:10px;left:10px;z-index:5;background:#e040fb;color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:50px;letter-spacing:1px;">💕 感情情境</div>
+          <div class="char-portrait">
+            <video autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;display:block;object-position:center 10%;"><source src="char-darren-portrait.mp4" type="video/mp4"></video>
+          </div>
+          <div class="char-name">DARREN</div>
+          <div class="char-role">感情心理師 · 自我探索引導師</div>
+          <div class="char-desc">溫柔直視你在感情中的恐懼與渴望，找回那個被壓抑的真實你。</div>
+          <div class="char-quote">「你的退讓，其實是一種用力過猛的愛。」</div>
+          <div class="char-select-badge">選擇 DARREN →</div>
+        </div>
+
+        <!-- SAGE — Family -->
+        <div class="char-card sage" onclick="selectCharacter('sage')" style="position:relative;">
+          <div style="position:absolute;top:10px;left:10px;z-index:5;background:#ff7043;color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:50px;letter-spacing:1px;">🏠 家庭情境</div>
+          <div class="char-portrait">
+            <video autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;display:block;object-position:center 10%;"><source src="char-sage-portrait.mp4" type="video/mp4"></video>
+          </div>
+          <div class="char-name">SAGE</div>
+          <div class="char-role">家庭心理師 · 自我探索引導師</div>
+          <div class="char-desc">深厚閱歷，帶你看見家庭關係中，你真正的位置與力量。</div>
+          <div class="char-quote">「你在家裡扮演的角色，比你以為的更有力量。」</div>
+          <div class="char-select-badge">選擇 SAGE →</div>
+        </div>
+
+      </div><!-- end .char-grid -->
+    </div><!-- end .container -->
+  </div><!-- end #s-char -->
+
+  <!-- SCENARIO PICKER (kept for internal use, hidden) -->
+  <div id="s-pick" class="screen">
+    <div class="container">
+      <div class="header">
+        <h1>Soul Reader</h1>
+        <p>你想了解誰？</p>
+      </div>
+      <div class="scenario-grid" id="scenarioGrid"></div>
+      <p style="text-align: center; color: var(--text-secondary); font-size: 12px; margin-top: 32px;">選擇關係類型，開始深入解讀</p>
+    </div>
+  </div>
+
+  <!-- FORM SCREEN -->
+  <div id="s-form" class="screen">
+    <div class="container">
+      <div class="form-wrapper">
+        <button class="back-btn" onclick="showScreen('s-char')">← 返回</button>
+        <div class="form-header" id="formHeader"></div>
+        <form id="mainForm">
+          <div class="form-group">
+            <label>你的生日</label>
+            <input type="date" id="birthDate" required>
+          </div>
+
+          <div class="form-group">
+            <label>你目前的狀態 <em>（可選填，讓分析更貼近你）</em></label>
+            <textarea id="currentState" id="currentState" placeholder="用幾句話說說你現在的狀態……"></textarea>
+          </div>
+
+          <div id="subOptionsContainer"></div>
+          <div id="relationFreeTextContainer" style="display:none;">
+            <div class="form-group" style="margin-top:12px;">
+              <label>用你的話說說這段關係 <em>（可選填）</em></label>
+              <textarea id="relationFreeText" placeholder="例如：我們在一起一年了，最近他越來越少主動聯繫……或者：剛認識，不確定他對我有沒有感覺……"></textarea>
+            </div>
+          </div>
+
+          <div id="behaviorChecklistContainer"></div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0;">
+            <div class="chart-upload-area" onclick="document.getElementById('chartUploadWest').click()" style="padding:16px;cursor:pointer;">
+              <div class="upload-icon" style="font-size:24px;">⭐</div>
+              <p style="font-size:13px;margin:6px 0 4px;font-weight:600;">西洋星盤</p>
+              <p class="upload-sub" style="font-size:11px;">太陽、月亮、上升、火星、金星的分布讓我更了解你的情緒底層</p>
+              <input type="file" id="chartUploadWest" accept="image/*" style="display:none;">
+              <div id="chartPreviewWest" style="margin-top:8px;"></div>
+            </div>
+            <div class="chart-upload-area" onclick="document.getElementById('chartUploadZW').click()" style="padding:16px;cursor:pointer;">
+              <div class="upload-icon" style="font-size:24px;">🌌</div>
+              <p style="font-size:13px;margin:6px 0 4px;font-weight:600;">紫微斗數命盤</p>
+              <p class="upload-sub" style="font-size:11px;">從你的宮位分布看職場、感情、家庭的深層模式</p>
+              <input type="file" id="chartUploadZW" accept="image/*" style="display:none;">
+              <div id="chartPreviewZW" style="margin-top:8px;"></div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">認識真實的我 →</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADING SCREEN -->
+  <div id="s-load" class="screen">
+    <div class="container">
+      <div class="loading-spinner"></div>
+      <div class="loading-text">正在解析你的靈魂圖譜...</div>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="s-result" class="screen">
+    <div class="container">
+      <button class="back-btn" onclick="goHome()">← 重新開始</button>
+      <div id="resultContent"></div>
+    </div>
+  </div>
+
+  <!-- INSUFFICIENT INFO INTERSTITIAL -->
+  <div id="infoInterstitial" class="info-interstitial hidden">
+    <div class="info-dialog">
+      <h2>更多細節，更深入的解讀</h2>
+      <p>你提供的資訊較少。點擊下方任一問題，或跳過直接看解讀。</p>
+      <div class="info-questions" id="infoQuestions"></div>
+      <button class="info-skip-btn" onclick="skipInfoInterstitial()">跳過，看解讀</button>
+    </div>
+  </div>
+
+  <!-- MUSIC PLAYER -->
+  <button class="music-player-btn" id="musicPlayerBtn" onclick="toggleMusicPlayer()" title="背景音樂">♪</button>
+  <div class="music-player-card" id="musicPlayerCard">
+    <div class="music-player-header">
+      <h4>🎹 舒壓鋼琴 · 背景音樂</h4>
+      <button class="music-player-close" onclick="toggleMusicPlayer()">✕</button>
+    </div>
+    <div class="music-player-info">音樂播放中，可隨時暫停</div>
+    <audio id="musicAudio" controls loop autoplay style="width:100%; margin-top:8px; border-radius:8px; outline:none;" src="soul-reader-music.mp3">
+      您的瀏覽器不支援音訊播放。
+    </audio>
+  </div>
+
+  <script>
+    // ========== CONFIGURATION & DATA ==========
+    const MUSIC_IDS = {
+      workplace: 'jfKfPfyJRdk',
+      romantic: 'Dkh4gCsGHBE',
+      family: 'M3iOROuTj0M'
+    };
+
+    const SCENARIOS = {
+      workplace: {
+        emoji: '💼',
+        name: '職場',
+        desc: '同事、主管、客戶',
+        color: '#2196f3',
+        darkColor: '#1565c0'
+      },
+      romantic: {
+        emoji: '💕',
+        name: '戀愛',
+        desc: '曖昧、交往、複雜關係',
+        color: '#e040fb',
+        darkColor: '#ad1457',
+        subOptions: [
+          { v: 'early_dating', l: '剛認識/早期交往' },
+          { v: 'established', l: '穩定交往中' },
+          { v: 'ambiguous', l: '曖昧或不確定關係' },
+          { v: 'pursuing', l: '有興趣想追' }
+        ]
+      },
+      family: {
+        emoji: '👨‍👩‍👧‍👦',
+        name: '家庭',
+        desc: '父母、兄弟姐妹、親戚',
+        color: '#ff7043',
+        darkColor: '#d84315'
+      }
+    };
+
+    const ZODIAC = {
+      aries: {
+        name: '牡羊座',
+        dates: '3/21-4/20',
+        element: '火',
+        mask: '勇敢、衝動、熱情',
+        unsaid: '我害怕被認為我不夠強大',
+        shadow: '常常不顧後果地行動'
+      },
+      taurus: {
+        name: '金牛座',
+        dates: '4/21-5/21',
+        element: '土',
+        mask: '可靠、堅定、務實',
+        unsaid: '我需要安全感才能放鬆',
+        shadow: '有時過於執著於既定的方式'
+      },
+      gemini: {
+        name: '雙子座',
+        dates: '5/22-6/21',
+        element: '風',
+        mask: '聰慧、靈巧、好奇',
+        unsaid: '我用言語遮蓋我真正的感受',
+        shadow: '有時表面友善但情感疏離'
+      },
+      cancer: {
+        name: '巨蟹座',
+        dates: '6/22-7/22',
+        element: '水',
+        mask: '敏感、細膩、情緒豐富',
+        unsaid: '我害怕被拋棄，所以先保護好自己',
+        shadow: '可能過度依賴或情緒化'
+      },
+      leo: {
+        name: '獅子座',
+        dates: '7/23-8/23',
+        element: '火',
+        mask: '自信、大方、領導力強',
+        unsaid: '我需要被看見和認可',
+        shadow: '自尊心強導致無法接納批評'
+      },
+      virgo: {
+        name: '處女座',
+        dates: '8/24-9/23',
+        element: '土',
+        mask: '細心、理性、完美主義',
+        unsaid: '我在乎別人，但不知道怎麼表達',
+        shadow: '過度批評自己和他人'
+      },
+      libra: {
+        name: '天秤座',
+        dates: '9/24-10/23',
+        element: '風',
+        mask: '優雅、平衡、社交',
+        unsaid: '我逃避衝突，有時失去自己',
+        shadow: '在尋求平衡時變得優柔寡斷'
+      },
+      scorpio: {
+        name: '天蠍座',
+        dates: '10/24-11/22',
+        element: '水',
+        mask: '神秘、深刻、控制力強',
+        unsaid: '我害怕被傷害，所以築起高牆',
+        shadow: '可能過度執著或記恨'
+      },
+      sagittarius: {
+        name: '射手座',
+        dates: '11/23-12/21',
+        element: '火',
+        mask: '樂觀、直率、自由靈魂',
+        unsaid: '我逃避責任和真實的親密',
+        shadow: '有時言不由衷或不負責任'
+      },
+      capricorn: {
+        name: '魔羯座',
+        dates: '12/22-1/19',
+        element: '土',
+        mask: '務實、自律、有野心',
+        unsaid: '我把工作當盔甲，迴避情感',
+        shadow: '可能過於冷漠或控制慾強'
+      },
+      aquarius: {
+        name: '水瓶座',
+        dates: '1/20-2/19',
+        element: '風',
+        mask: '獨立、創新、理想主義',
+        unsaid: '我看起來客觀，其實害怕親密',
+        shadow: '情感冷漠或難以妥協'
+      },
+      pisces: {
+        name: '雙魚座',
+        dates: '2/20-3/20',
+        element: '水',
+        mask: '同理心強、夢想家、溫柔',
+        unsaid: '我用幻想逃離現實',
+        shadow: '可能過度理想化或缺乏界限'
+      }
+    };
+
+    const CZ = {
+      workplace: {
+        0: { t: '領導型', d: '容易成為焦點，但有時忽視他人感受' },
+        1: { t: '配合型', d: '遵循規則，但可能壓抑個人想法' },
+        2: { t: '創意型', d: '想法獨特，但實行力可能不足' },
+        3: { t: '穩定型', d: '可靠，但有時過於保守' }
+      },
+      romantic: {
+        0: { t: '追求者型', d: '主動示好，但可能忽視對方反應' },
+        1: { t: '被動型', d: '等待對方行動，可能失去機會' },
+        2: { t: '矛盾型', d: '拉扯之中，內心很複雜' },
+        3: { t: '安全型', d: '穩定且真誠' }
+      },
+      family: {
+        0: { t: '照顧者', d: '承擔責任，但可能忽視自己的需求' },
+        1: { t: '被照顧者', d: '依賴，可能缺乏獨立' },
+        2: { t: '旁觀者', d: '保持距離，但可能被認為冷漠' },
+        3: { t: '調和者', d: '在家庭中扮演和平使者' }
+      }
+    };
+
+    // 紫微斗數 14主星 — 依出生年天干推算命主星
+    // 天干: 甲乙丙丁戊己庚辛壬癸 對應年末尾數 4,5,6,7,8,9,0,1,2,3
+    // ===== 紫微斗數 宮位對應 =====
+    // 職場分析：官祿宮（職業性格）+ 財帛宮（對回報的態度）+ 僕役宮（同事關係）
+    // 感情分析：夫妻宮（感情模式）+ 福德宮（內在滿足感）
+    // 家庭分析：父母宮（與長輩的關係）+ 田宅宮（家庭歸屬感）+ 兄弟宮（童年影響）
+    const ZW = {
+      4: { // 甲年 → 廉貞
+        n: '廉貞', emoji: '🔥',
+        core: '熱情與原則並存的矛盾體',
+        h: '外表充滿熱情、原則感強，內心卻渴望被接納而不是被評判',
+        self: '你容易因為「太在意輸贏」而讓自己情緒化，其實你只是非常認真而已',
+        palace_work: '官祿宮有廉貞，你的職場能量強烈而複雜。你充滿激情與原則，對自己的工作標準很高，也很難接受「差不多就好」。財帛宮顯示你對報酬有強烈期待，但情緒波動可能影響你對機會的判斷——關鍵是學會在衝動和原則之間找到平衡點。',
+        palace_love: '夫妻宮有廉貞，你愛得極深極用力，但也因此容易在感情中製造「非黑即白」的局面。福德宮透露你內心其實渴望一種「我就是我、你接不接受隨便」的安全感，但你還沒找到一個讓你完全放下防禦的人。',
+        palace_fam: '父母宮有廉貞，你與父母或長輩之間有強烈的原則性衝突。田宅宮顯示家庭氣氛容易因你的情緒起伏而緊繃，兄弟宮則透露你與手足之間有競爭或誤解。你對家人的愛是真實的——只是表達方式讓對方接不住。'
+      },
+      5: { // 乙年 → 天機
+        n: '天機', emoji: '💡',
+        core: '智識型靈魂，習慣用思考代替感受',
+        h: '思考敏銳、觀察細膩，但常因過度分析而遲遲無法行動',
+        self: '你習慣把感情「想清楚」再行動，但有時候感情就是要先感受，再分析',
+        palace_work: '官祿宮有天機，你是職場裡的戰略型人才。謀略清晰、善於觀察趨勢，是那種能在別人看不見的地方佈局的人。財帛宮顯示你對薪資談判有技巧，但有時過度計算而錯失時機。僕役宮提醒你——你看透同事的速度太快，但不說出來的部分容易讓自己憋屈。',
+        palace_love: '夫妻宮有天機，你對感情的理解比大多數人深——但也因此容易陷入「分析陷阱」：你花更多力氣搞懂對方在想什麼，卻忘了讓自己去感受。福德宮透露你真正的幸福感來自「被理解」，而不是被照顧——你需要的是一個跟得上你思維的人。',
+        palace_fam: '父母宮有天機，你從小就是家中的「想很多的那個」。田宅宮顯示你對家的感覺是複雜的——既依賴又渴望逃開。兄弟宮透露與手足的關係中有角色混淆的狀況：你習慣扮演顧問，但其實也想有人來照顧你。'
+      },
+      6: { // 丙年 → 天同
+        n: '天同', emoji: '☀️',
+        core: '樂天派，用輕鬆掩蓋內心的脆弱',
+        h: '表面樂觀隨和、不愛製造衝突，但內心其實很在乎卻不說',
+        self: '你的「沒關係」和「隨便都好」背後，藏著其實很有感覺只是不想麻煩別人',
+        palace_work: '官祿宮有天同，你是職場的潤滑劑——擅長緩和氣氛、讓整個團隊心情好。但財帛宮顯示你不擅長爭取自己的報酬，常常等別人來發現你的貢獻。僕役宮提醒你：你跟同事的關係很好，但你清楚誰真的在乎你、誰只是想用你嗎？',
+        palace_love: '夫妻宮有天同，你享受感情中的輕鬆與美好，是那種「在一起很舒服」的戀人。但福德宮透露你的深層問題：你對承諾有隱約的恐懼，因為承諾意味著無法再保持「輕鬆」。你渴望關係，但也渴望自由——你還沒決定哪個對你更重要。',
+        palace_fam: '父母宮有天同，你跟父母的關係表面和睦，但田宅宮顯示家庭裡有些話從來沒有人說清楚。兄弟宮透露你在家中扮演「開心果」，久了卻沒有人認真問你過得好不好。'
+      },
+      7: { // 丁年 → 太陰
+        n: '太陰', emoji: '🌙',
+        core: '感性細膩，月亮型人格',
+        h: '情感豐富、直覺敏銳，善於體察他人，但容易把別人的情緒都攬在身上',
+        self: '你太習慣照顧別人的感受，久了會忘記問自己：我現在感覺怎麼樣？',
+        palace_work: '官祿宮有太陰，你的職場直覺強，能感受到團隊的情緒動態。你適合需要情感溫度的工作，但財帛宮顯示你在爭取薪酬時會因為「不想讓對方難堪」而讓步。僕役宮提醒你——你對同事太好了，好到有時候邊界模糊、被當成情緒垃圾桶。',
+        palace_love: '夫妻宮有太陰，你給出的愛是真誠、細膩而全面的，但問題是你給得太多、對方領受不了——然後你開始感覺「我這麼付出怎麼不被珍惜」。福德宮透露你的幸福感需要「被主動選擇」才能啟動，而不是被動等待。',
+        palace_fam: '父母宮有太陰，你對母親（或母性角色）的關係最深、影響最大。田宅宮顯示家對你來說是情感的巢穴——但這個巢也可能是你無法走遠的原因。兄弟宮透露你在家中是照顧者，久了可能有無聲的委屈。'
+      },
+      8: { // 戊年 → 貪狼
+        n: '貪狼', emoji: '✨',
+        core: '慾望旺盛的多才多藝者',
+        h: '魅力十足、渴望體驗一切，但有時太多選擇讓自己也不知道真正要什麼',
+        self: '你同時想要很多事情，但其實你內心最深處只是想被一個人真正看見和選擇',
+        palace_work: '官祿宮有貪狼，你在職場天生有魅力，容易吸引資源和機會。創意強、多才多藝——但財帛宮顯示你的注意力分散讓你難以聚焦，錢賺得快也散得快。僕役宮提醒你：你人緣好，但「受歡迎」和「被真正信任」是兩回事。',
+        palace_love: '夫妻宮有貪狼，你的感情生命精彩而複雜。你吸引力強，但也因此感情路上岔路多。福德宮透露你真正需要的不是刺激，是一種「終於可以停下來」的安穩感——你只是還沒找到讓你心甘情願停下的人。',
+        palace_fam: '父母宮有貪狼，家庭關係多樣而熱鬧，但田宅宮顯示你從小就習慣在熱鬧中保持某種疏離。兄弟宮透露你和手足之間有競爭意識，但也有真實的情感——只是表達方式很迂迴。'
+      },
+      9: { // 己年 → 武曲
+        n: '武曲', emoji: '⚔️',
+        core: '獨立幹練，但內心其實比外表更脆弱',
+        h: '行動力強、果斷獨立，習慣一個人扛，不輕易求助',
+        self: '你讓自己看起來「沒有需要」，是因為你從來不確定開口之後會得到什麼',
+        palace_work: '官祿宮有武曲，你是職場裡真正的行動派——決策快、執行力強、不廢話。財帛宮顯示你對金錢和資源有強烈掌控感，是那種自己賺、自己管、不依賴任何人的人。僕役宮提醒你：你的獨立讓人欽佩，但也讓你難以接受別人的幫助，久了容易孤立。',
+        palace_love: '夫妻宮有武曲，你在感情裡的語言是「行動」：我為你做了什麼，比我說了什麼更重要。但福德宮透露你的深層困境——你不知道怎麼讓自己「被照顧」，因為你不確定那是安全的。',
+        palace_fam: '父母宮有武曲，你和父親（或嚴肅長輩）之間的關係塑造了你的「獨立信念」。田宅宮顯示你對家的責任感極強，但兄弟宮透露你和手足間的情感有距離——不是不在乎，是不知道怎麼靠近。'
+      },
+      0: { // 庚年 → 太陽
+        n: '太陽', emoji: '🌟',
+        core: '給予型人格，但忘了也需要被愛',
+        h: '熱情開朗、慷慨給予，是朋友圈的光源，但往往忽略自己的需求',
+        self: '你給別人很多溫暖，但你有沒有想過：你上次讓自己被好好照顧是什麼時候？',
+        palace_work: '官祿宮有太陽，你天生有領袖氣質，能點燃整個團隊的士氣。財帛宮顯示你對金錢不是最計較的那種人，但也因此容易在職場付出很多卻不計較回報。僕役宮提醒你：你帶動了所有人，但你自己有沒有人在帶動？',
+        palace_love: '夫妻宮有太陽，你在感情裡是給予者，讓對方覺得「有你很幸福」。但福德宮透露了你的盲點：你把自己排在最後太久了，久到你自己都以為這是正常的——你值得一段也有人照顧你的關係。',
+        palace_fam: '父母宮有太陽，你從小就習慣「發光」——成績要好、表現要亮。田宅宮顯示家對你來說是一個要履行責任的地方。兄弟宮透露你和手足之間你是給予者，但這個角色久了，你也需要被允許脆弱。'
+      },
+      1: { // 辛年 → 紫微
+        n: '紫微', emoji: '👑',
+        core: '表面強大，內心孤獨的王者',
+        h: '天生有氣場，習慣扮演強者，卻很少讓人看到脆弱的那一面',
+        self: '你習慣一個人撐著，但其實你也只是想要一個人說：「我知道你很辛苦」',
+        palace_work: '官祿宮有紫微，你天生就是領導者的命格——有決斷力、有氣場，主管信任你、同事看齊你。財帛宮顯示你對工作的報酬有高度期待，也懂得爭取。僕役宮提醒你：你很難接受比你差的人告訴你怎麼做——這沒有錯，但要注意它是否讓你越來越孤立。',
+        palace_love: '夫妻宮有紫微，你對感情的期待很高——你渴望被崇拜和理解，渴望一個真正懂你的人。但福德宮透露你真正的困境：你的強大讓人欽佩，卻也讓人不敢靠近——你願意讓人看見你脆弱嗎？',
+        palace_fam: '父母宮有紫微，你在家中從來就是核心——是被期待的那個，也是扛責任的那個。田宅宮顯示家對你有強烈的吸力和壓力。兄弟宮透露你和手足的關係有微妙的競爭，但背後是深厚的情感。'
+      },
+      2: { // 壬年 → 天梁
+        n: '天梁', emoji: '🛡️',
+        core: '守護者，但也渴望被保護',
+        h: '樂於保護他人、指引方向，但自己面對困境時卻習慣獨撐',
+        self: '你花了很多力氣照顧別人，但誰在照顧你呢？',
+        palace_work: '官祿宮有天梁，你在職場是老靈魂型的人——有智慧、善引導、是後輩的指引者。財帛宮顯示你對錢不是很計較，容易把資源分享給別人但忘了留給自己。僕役宮提醒你：你被很多人信任，但「被信任」和「被需要」是不同的——有人真的在乎你嗎？',
+        palace_love: '夫妻宮有天梁，你在感情中習慣照顧對方，想守護想指引——但福德宮透露你的隱形委屈：你給了這麼多，你有沒有被照顧過？你渴望一個「允許你偶爾變脆弱」的關係。',
+        palace_fam: '父母宮有天梁，你在家中扮演的是傳承者和穩定者的角色。田宅宮顯示你對家有強烈的責任感，兄弟宮透露你在手足之間是主心骨——但主心骨也有自己會動搖的時候。'
+      },
+      3: { // 癸年 → 七殺
+        n: '七殺', emoji: '🌪️',
+        core: '孤膽英雄，渴望突破卻害怕被困住',
+        h: '獨立、不按牌理出牌、不甘被束縛，但有時這股力量會傷到自己',
+        self: '你習慣用「我不需要任何人」保護自己，但其實你只是還沒遇到讓你覺得安全的人',
+        palace_work: '官祿宮有七殺，你是職場裡的破局者——不喜歡被規則框住，不接受「因為以前都這樣」的邏輯。財帛宮顯示你的財運起伏大，但你願意冒高風險換高報酬。僕役宮提醒你：你的個人風格強烈，容易讓同事欽佩也容易讓人難以跟上——你孤獨嗎？',
+        palace_love: '夫妻宮有七殺，你在感情裡的最大課題是「留下來」。你怕被困住，所以常常在最後一刻逃走或推開。福德宮透露你真正渴望的是一種「我可以完全做自己，你依然選擇我」的關係——只是你還沒確定那種關係存在。',
+        palace_fam: '父母宮有七殺，你和家人之間早就有過關於「你為什麼要這樣」的爭論。田宅宮顯示家對你既是情感起點也是你想逃開的地方。兄弟宮透露你在家中是那個唱反調的人——也是關鍵時刻最挺得住的人。'
+      }
+    };
+
+    // 根據西洋星座對應紫微主星（讓主星與使用者直覺一致）
+    const ZODIAC_TO_ZW_KEY = {
+      aries:       1,   // 紫微 👑 — 王者氣場，敢衝敢拼
+      taurus:      9,   // 武曲 ⚔️ — 穩重實幹，默默撐起一切
+      gemini:      5,   // 天機 💡 — 機智多變，話不多卻字字有料
+      cancer:      7,   // 太陰 🌙 — 情感細膩，直覺比理智快
+      leo:         6,   // 天同 ☀️ — 陽光享受，享受當下也怕深綁定
+      virgo:       4,   // 廉貞 🔥 — 原則嚴謹，有熱情但不輕易表露
+      libra:       2,   // 天梁 🛡️ — 守護平衡，喜歡被依賴卻說不在乎
+      scorpio:     3,   // 七殺 🌪️ — 深沉孤膽，表面平靜內心翻騰
+      sagittarius: 8,   // 貪狼 ✨ — 多慾探索，哪裡好玩往哪走
+      capricorn:   0,   // 太陽 🌟 — 給予型責任感，總是在照顧別人
+      aquarius:    3,   // 七殺 🌪️ — 獨立反叛，不想被任何標籤定義
+      pisces:      7,   // 太陰 🌙 — 感性直覺，容易把自己放進別人的故事
+    };
+
+    function getZwStar(zodiacSign) {
+      const key = ZODIAC_TO_ZW_KEY[zodiacSign];
+      return (key !== undefined ? ZW[key] : null) || ZW[1];
+    }
+
+
+    // ===== 西洋星盤行星心理學 =====
+    // 依星座元素分組：火/土/風/水
+    const PLANETS = {
+      fire: { // 牡羊、獅子、射手
+        mars: '你的火星能量直接而強烈——你行動快、有衝勁，但也容易在衝動後才發現代價。憤怒對你來說來得快去得也快，但在它還在的時候，你很難控制自己說的話或做的決定。',
+        moon: '你的月亮情緒鮮明、即時——你很快感受到情緒，也很快說出來。你需要「被看見、被認可」，才會真正有安全感。',
+        venus: '你的金星愛得熱烈，對刺激和激情有強烈渴望。你不喜歡平淡的關係，但最大的課題是：當激情退去，你還知道怎麼留下來嗎？',
+        rising_hint: '你給人的第一印象往往是有活力、主動、充滿能量——但上升星座需要精確出生時間才能計算，建議上傳你的星盤確認。'
+      },
+      earth: { // 金牛、處女、摩羯
+        mars: '你的火星是持續型的——你不是爆發型，而是默默積累、緩慢推進，但一旦決定就很難被動搖。你的憤怒不說，但你記得很清楚。',
+        moon: '你的月亮需要穩定和具體的安全感——不是甜言蜜語，而是對方真的在、真的做到。不穩定的環境對你的影響比看起來大很多。',
+        venus: '你的金星重視真實的陪伴和長期的承諾，最忌諱的是被欺騙和輕視。你愛得慢，但一旦認定就很難放手。',
+        rising_hint: '你給人的第一印象往往是可靠、沉穩、有分量——上升星座建議對照你的出生時間確認，或上傳你的星盤讓我看。'
+      },
+      air: { // 雙子、天秤、水瓶
+        mars: '你的火星是用語言和邏輯在戰鬥的——爭論對你來說是一種思考工具，但有時讓你看起來像在辯論而不是在溝通。',
+        moon: '你的月亮需要被「理解」才能安心，情緒需要先被說清楚、說明白，才能被消化。感覺是真實的，但你需要把它說出來才能接受它。',
+        venus: '你的金星愛上一個人先愛上的是他的大腦——精神共鳴對你來說比外表重要。你需要一個能和你對話、能刺激你思考的人。',
+        rising_hint: '你給人的第一印象往往是聰明、開放、反應快——上升星座建議確認出生時間，或上傳你的星盤。'
+      },
+      water: { // 巨蟹、天蠍、雙魚
+        mars: '你的火星受情緒驅動——你的行動往往是「感覺對了」才動，而不是分析清楚了才動。這讓你非常準確，也讓你有時根本說不清楚自己為什麼這樣做。',
+        moon: '你的月亮情感世界極為深邃。別人看不見的你都感覺得到，但這份敏感也是你最容易受傷的地方——你吸收了太多周圍人的情緒。',
+        venus: '你的金星給出的愛沒有條件，這是你最美麗的地方——也是你最危險的地方。你容易在愛裡把自己消耗殆盡，因為你搞不清楚哪裡是對方的邊界，哪裡是你自己的。',
+        rising_hint: '你給人的第一印象往往是有深度、有溫度、有點神秘——上升星座需要精確出生時間，建議上傳你的星盤確認。'
+      }
+    };
+    const BL = {
+      anxious: {
+        at: 'anxious',
+        fe: '被忽視或不被優先考慮',
+        ne: '被主動關注和頻繁確認',
+        ad: '取悅型'
+      },
+      avoidant: {
+        at: 'avoidant',
+        fe: '親密帶來窒息',
+        ne: '安全距離和充分自由',
+        ad: '迴避型'
+      },
+      disorg: {
+        at: 'disorg',
+        fe: '無法預測=危險',
+        ne: '一致性與明確邊界',
+        ad: '控制型'
+      },
+      anxious_pursuit: {
+        at: 'anxious',
+        fe: '被拒絕或不被選擇',
+        ne: '被追求和被渴望',
+        ad: '取悅型'
+      },
+      mixed_signals: {
+        at: 'disorg',
+        fe: '太早被看穿',
+        ne: '安全感才能靠近',
+        ad: '控制型'
+      },
+      reply_no_init: {
+        at: 'avoidant',
+        fe: '主動後被拒絕',
+        ne: '對方先踏出一步',
+        ad: '迴避型'
+      },
+      hot_cold_pursue: {
+        at: 'disorg',
+        fe: '自己的感情讓自己害怕',
+        ne: '確認這是安全的',
+        ad: '控制型'
+      },
+      group_attention: {
+        at: 'anxious',
+        fe: '不被注意到',
+        ne: '被特別在乎',
+        ad: '取悅型'
+      },
+      shy_around: {
+        at: 'anxious',
+        fe: '展現真實自我後被拒',
+        ne: '被接納的安全感',
+        ad: '迴避型'
+      },
+      deny_feelings: {
+        at: 'avoidant',
+        fe: '情感上的脆弱被看見',
+        ne: '安全的情境才表達',
+        ad: '迴避型'
+      },
+      overthinking: {
+        at: 'disorg',
+        fe: '不可預測=危險',
+        ne: '一致性與明確回應',
+        ad: '控制型'
+      },
+      no_partner_info: {
+        at: 'avoidant',
+        fe: '競爭與失去',
+        ne: '確定性',
+        ad: '迴避型'
+      }
+    };
+
+    const ATTACH = {
+      anxious: {
+        name: '焦慮型依戀',
+        desc: '過度尋求確認，害怕不被認可或被遺棄',
+        in_relation: '頻繁主動聯繫，需要持續確認對方的感情',
+        in_work: '反覆確認工作是否達標，需要主管或同事的頻繁肯定才能安心',
+        in_family: '對家人的態度極為敏感，容易過度解讀家人的反應',
+        under_stress: '當感到被忽略時，可能變得更黏人或開始指責',
+        under_stress_work: '工作壓力大時，容易更拚命討好或在細節上反覆確認',
+        under_stress_family: '家庭衝突時傾向自責，用更多付出換取安撫'
+      },
+      avoidant: {
+        name: '迴避型依戀',
+        desc: '保持距離，重視獨立，不輕易展示脆弱或需求',
+        in_relation: '看起來獨立冷漠，有時難以表達情感',
+        in_work: '在職場習慣獨自硬撐，不主動求助也不輕易表達困難',
+        in_family: '在家習慣沉默，用忙碌或獨處迴避家人的情感需求',
+        under_stress: '受壓力時會更加鎖閉自己，逃避溝通',
+        under_stress_work: '工作遇到瓶頸時選擇獨自硬撐，不讓人看見自己的掙扎',
+        under_stress_family: '家庭壓力下傾向消失或投入事務，減少情感接觸'
+      },
+      disorg: {
+        name: '混亂型依戀',
+        desc: '渴望被接納，卻又害怕被看穿，行為時常矛盾',
+        in_relation: '拉扯不定，時冷時熱，令人難以捉摸',
+        in_work: '全力以赴卻同時自我懷疑，好的反饋難以安撫，壞的反饋讓人崩潰',
+        in_family: '家庭中時而討好時而疏遠，難以預測自己下一步的反應',
+        under_stress: '衝突時可能爆發或完全退縮',
+        under_stress_work: '面對職場壓力時，可能突然情緒化或完全鎖閉自己',
+        under_stress_family: '家庭衝突時容易極端反應——要麼爆發，要麼消失'
+      },
+      secure: {
+        name: '安全型依戀',
+        desc: '有穩定的內在核心，知道表達需求，也懂得設立邊界',
+        in_relation: '穩定、真誠、知道如何表達需求',
+        in_work: '職場中能清晰表達意見，面對批評不崩潰也不過度防禦',
+        in_family: '在家庭中能平衡付出與接受，不過度犧牲自我',
+        under_stress: '面對問題時傾向溝通和解決',
+        under_stress_work: '工作壓力時能主動尋求支援，坦然說出困難',
+        under_stress_family: '家庭衝突時傾向開誠布公地溝通而非迴避'
+      }
+    };
+
+    const UNSAID_DB = {
+      workplace: {
+        default: [
+          '我希望被認可，但不知道怎麼開口說',
+          '我的盡力有時候讓我自己都喘不過氣',
+          '我害怕說不，所以什麼都攬下來',
+          '有時候我覺得我比別人付出更多卻沒人看見',
+          '我在職場上的那個「堅強」，其實很累'
+        ]
+      },
+      romantic: {
+        default: [
+          '我怕主動會被拒絕',
+          '我沒有百分百確定你也喜歡我',
+          '有時我測試你，看你有多在乎我',
+          '我想靠近，但又害怕'
+        ],
+        pursuing: [
+          '我想追，但我不確定自己夠不夠好',
+          '我發送混合訊號是因為我怕直接被拒',
+          '其實我一直在觀察你的反應',
+          '有時我故意保持距離來看你的反應',
+          '我想讓你主動，這樣才能證明你在乎我',
+          '我害怕競爭，所以有時會裝作不在乎'
+        ]
+      },
+      family: {
+        default: [
+          '其實我很在乎家人的看法',
+          '我的沉默不是冷漠，是不知道怎麼溝通',
+          '有時我覺得不被理解',
+          '我做的一切都是為了家庭'
+        ]
+      }
+    };
+
+    // ========== STATE & INITIALIZATION ==========
+    let appState = {
+      currentScenario: null,
+      currentCharacter: null,
+      currentMusicId: null,
+      currentSubOption: null,
+      birthDate: null,
+      currentState: '',
+      relationFreeText: '',
+      selectedBehaviors: [],
+      chartImage: null,
+      chartImageWest: null,
+      chartImageZW: null,
+      zodiacSign: null,
+      czType: null,
+      zwStar: null,
+      attachmentType: null,
+      adlerType: null
+    };
+
+    // ========== UTILITY FUNCTIONS ==========
+    function getSign(m, d) {
+      const ranges = [
+        [1, 20, 'aquarius'],
+        [2, 19, 'pisces'],
+        [3, 21, 'aries'],
+        [4, 20, 'taurus'],
+        [5, 21, 'gemini'],
+        [6, 21, 'cancer'],
+        [7, 23, 'leo'],
+        [8, 23, 'virgo'],
+        [9, 23, 'libra'],
+        [10, 23, 'scorpio'],
+        [11, 22, 'sagittarius'],
+        [12, 22, 'capricorn']
+      ];
+      let sign = 'capricorn';
+      for (let i = ranges.length - 1; i >= 0; i--) {
+        if (m > ranges[i][0] || (m === ranges[i][0] && d >= ranges[i][1])) {
+          sign = ranges[i][2];
+          break;
+        }
+      }
+      return sign;
+    }
+
+    function showScreen(id) {
+      // Stop all TTS and typewriter on any screen transition
+      stopAllTypewriters();
+
+      document.querySelectorAll('.screen').forEach(s => {
+        s.classList.remove('active');
+        s.style.display = '';  // reset any inline override
+      });
+      // Force-hide splash (ID specificity fix)
+      const splash = document.getElementById('s-splash');
+      if (splash && id !== 's-splash') {
+        splash.style.display = 'none';
+      }
+      document.getElementById(id).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    function initParticles() {
+      const container = document.getElementById('splashParticles');
+      for (let i = 0; i < 30; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 2 + 's';
+        particle.style.animationDuration = (5 + Math.random() * 3) + 's';
+        container.appendChild(particle);
+      }
+    }
+
+    function startApp() {
+      // Try to play music on first user interaction (bypasses autoplay policy)
+      const audio = document.getElementById('musicAudio');
+      if (audio && audio.paused) {
+        audio.play().catch(() => {});
+      }
+      showScreen('s-char');
+    }
+
+    function selectCharacter(charKey) {
+      // Map character to scenario
+      const charToScenario = {
+        tina: 'workplace',
+        darren: 'romantic',
+        sage: 'family'
+      };
+      const scenario = charToScenario[charKey];
+      appState.currentScenario = scenario;
+      appState.currentCharacter = charKey;
+      document.body.className = `theme-${scenario}`;
+
+      // Highlight selected card briefly
+      document.querySelectorAll('.char-card').forEach(c => c.classList.remove('selected'));
+      const card = document.querySelector(`.char-card.${charKey}`);
+      if (card) card.classList.add('selected');
+
+      // Show character self-intro immediately (preserve user gesture for audio)
+      showCharIntro(charKey, () => {
+        showScreen('s-form');
+        renderForm();
+        updateMusicPlayer();
+      });
+    }
+
+    function renderScenarioPicker() {
+      const grid = document.getElementById('scenarioGrid');
+      grid.innerHTML = '';
+      Object.entries(SCENARIOS).forEach(([key, scenario]) => {
+        const card = document.createElement('div');
+        card.className = 'scenario-card';
+        card.innerHTML = `
+          <div class="emoji">${scenario.emoji}</div>
+          <div class="name">${scenario.name}</div>
+          <div class="desc">${scenario.desc}</div>
+        `;
+        card.onclick = () => selectScenario(key, card);
+        grid.appendChild(card);
+      });
+    }
+
+    function selectScenario(scenario, cardEl) {
+      appState.currentScenario = scenario;
+      document.querySelectorAll('.scenario-card').forEach(c => c.classList.remove('active'));
+      cardEl.classList.add('active');
+      document.body.className = `theme-${scenario}`;
+      setTimeout(() => {
+        showScreen('s-form');
+        renderForm();
+        updateMusicPlayer();
+      }, 300);
+    }
+
+    function getCharacterInfo() {
+      const scenario = appState.currentScenario;
+      const narrators = {
+        workplace: {
+          name: 'Tina',
+          class: 'mini-tina',
+          intro: '我是 Tina，職場引導師。讓我帶你看清楚——在職場壓力下，你真實的模樣。'
+        },
+        romantic: {
+          name: 'Darren',
+          class: 'mini-darren',
+          intro: '我是 Darren，感情引導師。讓我幫你讀懂你心底的渴望，以及你為什麼有時候感到迷失。'
+        },
+        family: {
+          name: 'Sage',
+          class: 'mini-sage',
+          intro: '我是 Sage，家庭引導師。讓我帶你看見你在家庭中真實的位置，和你沉默背後的故事。'
+        }
+      };
+      // Safe fallback if scenario is null (e.g. after goHome)
+      return narrators[scenario] || narrators.workplace;
+    }
+
+    function renderForm() {
+      const char = getCharacterInfo();
+      const header = document.getElementById('formHeader');
+      header.innerHTML = `
+        <div class="form-header-avatar">
+          <div class="mini-face ${char.class}"></div>
+        </div>
+        <div class="form-header-text">
+          <h3>${char.name}</h3>
+          <p>${char.intro}</p>
+        </div>
+      `;
+
+      // Set scenario-specific placeholder for currentState
+      const stateTa = document.getElementById('currentState');
+      if (stateTa) {
+        const placeholders = {
+          workplace: '說說你最近在職場的狀態……例如：覺得很壓抑、最近有個衝突、不確定要不要離職……',
+          romantic: '說說你最近感情的狀態……例如：剛分手很混亂、喜歡一個人不確定怎麼辦、覺得被忽視……',
+          family: '說說你最近家庭的狀態……例如：和父母又吵架了、感覺家人不理解我、快過年壓力很大……'
+        };
+        stateTa.placeholder = placeholders[appState.currentScenario] || '用幾句話說說你現在的狀態……';
+      }
+      // Show/hide romantic free text
+      const rfContainer = document.getElementById('relationFreeTextContainer');
+      if (rfContainer) rfContainer.style.display = appState.currentScenario === 'romantic' ? 'block' : 'none';
+
+      const scenario = SCENARIOS[appState.currentScenario];
+      if (scenario.subOptions) {
+        const subContainer = document.getElementById('subOptionsContainer');
+        subContainer.innerHTML = `
+          <div class="form-group">
+            <label>你們的關係狀態</label>
+            <div class="checkbox-group">
+              ${scenario.subOptions.map(opt => `
+                <div class="checkbox-item">
+                  <input type="radio" id="sub_${opt.v}" name="subOption" value="${opt.v}">
+                  <label for="sub_${opt.v}">${opt.l}</label>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      renderBehaviorChecklist();
+      setupChartUpload();
+    }
+
+    function renderBehaviorChecklist() {
+      const scenario = appState.currentScenario;
+      const subOption = appState.currentSubOption;
+      let behaviors = {};
+
+      if (scenario === 'romantic' && subOption === 'pursuing') {
+        behaviors = {
+          mixed_signals: '🎲 我有時傳出混合訊號',
+          reply_no_init: '💬 對方回我，但我不主動',
+          hot_cold_pursue: '🌡️ 我對他時熱時冷',
+          group_attention: '👀 我在人群中特別注意他',
+          shy_around: '😳 在他面前我變得不自在',
+          deny_feelings: '🙈 嘴上說不在意其實很在意',
+          overthinking: '🌀 我很難讀懂自己的感受',
+          no_partner_info: '❓ 我不確定自己真正的感覺'
+        };
+      } else if (scenario === 'romantic') {
+        behaviors = {
+          withdrawn: '🤐 我最近變得沉默',
+          frequent_msg: '📱 我頻繁傳訊息確認',
+          rare_msg: '📵 我很少主動聯繫',
+          mixed_effort: '🎲 我的表現時熱時冷',
+          defensive: '🛡️ 談到感情我就防守',
+          jealous: '😠 我容易吃醋',
+          caring_acts: '💝 我喜歡用小舉動表達',
+          avoid_future: '⏳ 我避免談論未來'
+        };
+      } else if (scenario === 'workplace') {
+        behaviors = {
+          overwork: '💼 我常常接下超出負荷的工作',
+          reserved: '🤐 我在會議上很少表達意見',
+          people_please: '🙂 我很難拒絕同事或主管的要求',
+          conflict_avoid: '🕊️ 我盡量避免職場衝突',
+          stressed: '😰 我最近感覺身心疲憊',
+          perfectionist: '✓ 我對自己的工作要求很高',
+          undervalued: '📉 我覺得自己的貢獻沒被看見',
+          approval_seek: '👁️ 我很在意主管或同事的評價'
+        };
+      } else if (scenario === 'family') {
+        behaviors = {
+          withdrawn: '🤐 我不常表達想法',
+          controlling: '🎮 我容易指揮他人',
+          anxious: '😰 我容易為家事擔心',
+          neglectful: '📍 我常常心不在此',
+          sacrificial: '💔 我習慣為家人犧牲自己',
+          boundary_less: '🤝 我的邊界模糊',
+          critical: '⚠️ 我容易批評',
+          supportive: '🫶 我是大家的支持者'
+        };
+      }
+
+      const label = scenario === 'romantic' && appState.currentSubOption === 'pursuing'
+        ? '你在追求時的行為模式'
+        : '你目前的行為模式';
+
+      const container = document.getElementById('behaviorChecklistContainer');
+      container.innerHTML = `
+        <div class="form-group">
+          <label>${label}</label>
+          <div class="checkbox-group">
+            ${Object.entries(behaviors).map(([key, label]) => `
+              <div class="checkbox-item">
+                <input type="checkbox" id="beh_${key}" value="${key}">
+                <label for="beh_${key}">${label}</label>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setupChartUpload() {
+      function bindUpload(inputId, previewId, stateKey) {
+        const input = document.getElementById(inputId);
+        const preview = document.getElementById(previewId);
+        if (!input || !preview) return;
+        input.onchange = (e) => {
+          if (e.target.files.length > 0) {
+            const file = e.target.files[0];
+            preview.innerHTML = '<div style="text-align:center;padding:8px;font-size:22px;">⏳</div>';
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              appState[stateKey] = ev.target.result;
+              preview.innerHTML = `
+                <div style="position:relative;display:inline-block;width:100%;text-align:center;">
+                  <img src="${ev.target.result}" style="max-width:100%;max-height:90px;border-radius:6px;display:block;margin:0 auto;">
+                  <div style="position:absolute;top:-8px;right:calc(50% - 52px);background:#4caf50;color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:bold;box-shadow:0 2px 8px rgba(76,175,80,0.5);">✓</div>
+                  <div style="font-size:12px;color:#4caf50;margin-top:6px;font-weight:600;">✅ 上傳成功</div>
+                </div>`;
+            };
+            reader.readAsDataURL(file);
+          }
+        };
+      }
+      bindUpload('chartUploadWest', 'chartPreviewWest', 'chartImageWest');
+      bindUpload('chartUploadZW',  'chartPreviewZW',  'chartImageZW');
+    }
+
+    function updateMusicPlayer() {
+      // Local MP3 — nothing to update per scenario, same track
+    }
+
+    function toggleMusicPlayer() {
+      const card = document.getElementById('musicPlayerCard');
+      card.classList.toggle('active');
+    }
+
+    function getNarratorMiniface() {
+      const char = getCharacterInfo();
+      return char.class;
+    }
+
+    function getCharFaceVideo() {
+      const char = appState.currentCharacter || 'tina';
+      const map = { tina: 'char-tina-face.mp4', darren: 'char-darren-face.mp4', sage: 'char-sage-face.mp4' };
+      return map[char] || map.tina;
+    }
+
+    function renderNarratorBubble(text, isAI = true) {
+      const miniface = isAI ? getNarratorMiniface() : 'mini-face';
+      const faceVideo = isAI ? `<video autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0;border-radius:50%;"><source src="${getCharFaceVideo()}" type="video/mp4"></video>` : '';
+      const escapedText = text.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      return `
+        <div class="narrator-bubble">
+          <div class="narrator-face-wrap">
+            <div class="mini-face ${miniface}">${faceVideo}</div>
+          </div>
+          <div class="narrator-text tw-pending" data-speak="${escapedText}">
+            ${text.replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>')}
+          </div>
+        </div>
+      `;
+    }
+
+    document.getElementById('mainForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const dateInput = document.getElementById('birthDate').value;
+      const currentStateInput = document.getElementById('currentState').value;
+      const subOptionInput = document.querySelector('input[name="subOption"]:checked');
+
+      if (!dateInput) {
+        alert('請輸入你的生日');
+        return;
+      }
+
+      const [year, month, day] = dateInput.split('-');
+      appState.birthDate = { year: parseInt(year), month: parseInt(month), day: parseInt(day) };
+      appState.currentState = currentStateInput;
+      appState.currentSubOption = subOptionInput ? subOptionInput.value : null;
+      const rfText = document.getElementById('relationFreeText');
+      appState.relationFreeText = rfText ? rfText.value : '';
+
+      appState.selectedBehaviors = Array.from(document.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+
+      appState.zodiacSign = getSign(appState.birthDate.month, appState.birthDate.day);
+      appState.zwStar = appState.zodiacSign; // 以星座對應紫微主星
+      // czType 由出生年份天干決定（固定，不隨機）
+      const yearStem = ((appState.birthDate.year - 4) % 10 + 10) % 10;
+      appState.czType = [0, 0, 1, 1, 2, 2, 3, 3, 0, 1][yearStem] !== undefined ? [0, 0, 1, 1, 2, 2, 3, 3, 0, 1][yearStem] : 0;
+
+      // ── Session tracking ──
+      try {
+        const zwInfo = getZwStar(appState.zodiacSign);
+        const sessionRecord = {
+          ts: new Date().toISOString(),
+          scenario: appState.currentScenario || '',
+          character: appState.currentCharacter || '',
+          zodiac: appState.zodiacSign || '',
+          zwStarName: zwInfo ? zwInfo.n : '',
+          birthYear: appState.birthDate.year,
+          subOption: appState.currentSubOption || '',
+          currentState: (appState.currentState || '').substring(0, 60),
+          relationFreeText: (appState.relationFreeText || '').substring(0, 60),
+          behaviors: appState.selectedBehaviors.slice(),
+          chartUploadedWest: !!appState.chartImageWest,
+          chartUploadedZW: !!appState.chartImageZW
+        };
+        const existing = JSON.parse(localStorage.getItem('sr_sessions') || '[]');
+        existing.push(sessionRecord);
+        localStorage.setItem('sr_sessions', JSON.stringify(existing));
+      } catch(e) { /* silent */ }
+
+      const shouldShowInterstitial = !appState.currentState && appState.selectedBehaviors.length === 0;
+
+      // iOS Safari TTS unlock — must be called inside a user gesture
+      try {
+        if (window.speechSynthesis) {
+          const unlock = new SpeechSynthesisUtterance('');
+          unlock.volume = 0;
+          window.speechSynthesis.speak(unlock);
+        }
+      } catch(e) {}
+
+      showScreen('s-load');
+      setTimeout(() => {
+        if (shouldShowInterstitial) {
+          showInfoInterstitial();
+        } else {
+          renderResults();
+        }
+      }, 2000);
+    });
+
+    function showInfoInterstitial() {
+      const questions = [
+        { q: '你最近一次感到困惑是什麼時候？', type: 'open' },
+        { q: '他最讓你想不通的一個行為是什麼？', type: 'open' },
+        { q: '你希望透過這次解讀得到什麼？', type: 'open' }
+      ];
+
+      const container = document.getElementById('infoQuestions');
+      container.innerHTML = questions.map((q, i) => `
+        <button class="info-question-btn" onclick="answerInfoQuestion(${i}, this)">${q.q}</button>
+      `).join('');
+
+      document.getElementById('infoInterstitial').classList.remove('hidden');
+    }
+
+    function skipInfoInterstitial() {
+      document.getElementById('infoInterstitial').classList.add('hidden');
+      renderResults();
+    }
+
+    function answerInfoQuestion(idx, btn) {
+      document.getElementById('infoInterstitial').classList.add('hidden');
+      renderResults();
+    }
+
+    function calcUncertaintyProb(checks) {
+      if (checks.length === 0) return 0;
+      const contradictory = checks.filter(c => ['mixed_signals', 'hot_cold_pursue', 'overthinking'].includes(c)).length;
+      return contradictory / checks.length;
+    }
+
+    function getState() {
+      const checks = appState.selectedBehaviors;
+      const atKey = appState.attachmentType;
+      const uncProb = calcUncertaintyProb(checks);
+
+      if (checks.length === 0) {
+        return {
+          e: '❓',
+          n: '訊號不足',
+          d: '目前資訊還不夠清楚，無法做出完整判斷。',
+          p: 0
+        };
+      }
+
+      if (uncProb > 0.4 || checks.some(c => ['mixed_signals', 'hot_cold_pursue', 'overthinking'].includes(c))) {
+        return {
+          e: '🎲',
+          n: '不確定性高',
+          d: '他目前的行為訊號相互矛盾，這通常代表他自己也還在釐清自己的感受或處境。混合訊號不是玩弄，而是內在衝突的外在表現。',
+          p: uncProb
+        };
+      }
+
+      if (checks.some(c => ['withdrawn', 'distant', 'reserved', 'neglectful'].includes(c))) {
+        return {
+          e: '🤐',
+          n: '防禦中',
+          d: '他可能在保護自己。無論原因是什麼──過去的傷痛、目前的壓力，或是他自己的不安全感──他現在的防禦就是他能做的最好選擇。',
+          p: 0.7
+        };
+      }
+
+      if (checks.some(c => ['caring_acts', 'supportive', 'helpful'].includes(c))) {
+        return {
+          e: '💝',
+          n: '用行動說愛',
+          d: '他可能不善言辭，但他的舉動在說話。對於這種類型的人，行動往往比言語更有分量。',
+          p: 0.6
+        };
+      }
+
+      return {
+        e: '🌀',
+        n: '複雜狀態',
+        d: '他的狀態很多層次，不只是表面看到的那樣。',
+        p: 0.5
+      };
+    }
+
+    // 追問問題：聚焦在「使用者自己」的感受、恐懼、行為
+    function generateFollowUpQuestions() {
+      const scenario = appState.currentScenario;
+      const questions = {
+        workplace: [
+          '在職場裡，你最難承認給自己聽的事是什麼？',
+          '你在職場的某個反應，有沒有讓你自己也感到困惑？',
+          '如果職場的壓力消失了，你覺得你還剩下什麼？'
+        ],
+        romantic: [
+          '在這段感情裡，你最不敢承認的是什麼？',
+          '你的這個反應模式，是第一次出現，還是在很多段關係都有過？',
+          '如果這段關係結束了，你希望你學到什麼？'
+        ],
+        family: [
+          '在家庭裡，你有沒有一個你從來沒說出口的感受？',
+          '你在家裡的角色，是你主動選擇的，還是被安排的？',
+          '如果沒有家庭這個背景，你覺得你會是不同的自己嗎？'
+        ]
+      };
+      return (questions[scenario] || questions.romantic).slice(0, 3);
+    }
+
+    // 追問回覆：有溫度、有做法、直接、不重複
+    function generateFollowUpResponse(question) {
+      const scenario = appState.currentScenario;
+      const zodiac = ZODIAC[appState.zodiacSign];
+      const zw = getZwStar(appState.zodiacSign || 'leo');
+      const charName = getCharacterInfo().name;
+
+      // 根據問題關鍵詞匹配更精準的回應
+      const keyMap = [
+        {
+          keys: ['擔心', '害怕', '最怕'],
+          res: [
+            `欸，你說的這個「擔心」，其實很重要喔。你擔心的那個畫面——它有沒有曾經在別的關係裡發生過？因為我們最怕的，往往不是第一次，而是「又來了」的感覺。\n\n👉 **你可以做的事：** 拿一張紙，把你最擔心的結果寫下來。然後問自己：「如果這真的發生，我可以怎麼面對？」不是逃避，是提前準備好自己的心。`,
+            `這個擔心是真實的，不要忽視它。你的直覺在告訴你一件事。\n\n👉 **試試這樣做：** 把你的擔心說出來給一個你信任的人聽——不是為了找答案，是為了讓它不要一直在你腦子裡繞。`
+          ]
+        },
+        {
+          keys: ['感受', '心裡', '感覺'],
+          res: [
+            `你剛才說的那個感受——我想停在這裡一秒。那種感覺是什麼時候開始的？是第一次見到他，還是某一個特定的時刻之後？\n\n👉 **做法：** 試著用一個顏色或一個天氣來形容你現在的感受。不用很準確，只要你自己懂。這個練習可以幫你把「說不清楚的感覺」具體化。`,
+            `你的感受是有意義的，不是「想太多」。你的情緒在保護你，提醒你某件事很重要。\n\n👉 **可以試試：** 今天晚上找個安靜的時間，把這個感覺寫下來。不用寫很多，一兩句就好。`
+          ]
+        },
+        {
+          keys: ['在意', '為什麼', '原因'],
+          res: [
+            `問得很好。有時候我們「在意一個人」，其實在意的不是那個人，而是他讓我們感覺到的那個部分——被看見、被需要、還是被接受？\n\n👉 **試試問自己：** 他身上有一個特質，讓你想到誰？這不是壞事，只是讓你更了解自己在找什麼。`,
+            `你在意他的這件事，背後其實藏著一個你很在乎的需求。\n\n👉 **做法：** 寫下「我希望他能____」，然後把「他」改成「我」，看看這句話變成什麼。很多時候，我們想從別人身上得到的，其實是我們最需要給自己的。`
+          ]
+        },
+        {
+          keys: ['消失', '後悔', '離開'],
+          res: [
+            `這個問題問的是你，不是他。你後悔的那件事——其實現在就可以做啊。你還有時間。\n\n👉 **今天就做一件事：** 那句你想說但一直沒說的話，找個方式說出來。可以是傳訊息、寫信、甚至只是說給自己聽。不是為了他，是為了讓你不留遺憾。`,
+            `「如果他消失了」這個問題，是在問你什麼對你最重要。\n\n👉 **可以這樣想：** 把你現在最在乎的三件事寫下來。你會發現，你真正在意的那個答案，其實已經在你心裡了。`
+          ]
+        },
+        {
+          keys: ['沒說', '說不出', '從來沒'],
+          res: [
+            `對，有些話就是很難說。但我想告訴你——你覺得說了「別人不會懂」的那些話，其實往往是最需要被聽到的。\n\n👉 **做法：** 不一定要說給他聽。先寫下來，給自己看。有時候把話「說出來」這個動作本身，就已經是一種療癒了。`,
+            `你沒說出口的話，一直住在你身體裡。\n\n👉 **試試這個：** 找一個你完全信任的人，就說：「我有一件事從來沒說過，我想說說看。」不一定要完整，開頭就夠了。`
+          ]
+        },
+        {
+          keys: ['接受', '永遠', '改變'],
+          res: [
+            `這是一個很誠實的問題。你不需要現在就給自己答案，但你可以先問：「我願意為了這段關係，繼續成長和調整嗎？如果可以，我的底線在哪裡？」\n\n👉 **做法：** 寫下你可以接受的三件事，和你無法接受的一件事。這一件事，就是你的底線。`,
+            `你問的這個問題，背後有一個很深的掙扎。\n\n👉 **先給自己一個期限：** 三十天後，你希望這段關係是什麼狀態？不是期待他改變，是你自己希望自己在哪裡。`
+          ]
+        }
+      ];
+
+      // 找匹配
+      for (const item of keyMap) {
+        if (item.keys.some(k => question.includes(k))) {
+          const r = item.res[Math.floor(Math.random() * item.res.length)];
+          return r;
+        }
+      }
+
+      // 預設回應（更有溫度）
+      const defaults = [
+        `你問的這個問題啊——我覺得你其實已經有答案了，只是還不確定自己的感覺對不對。\n\n說真的，你的感覺本來就是對的。\n\n👉 **試試這樣：** 閉上眼睛三秒，問自己：「如果沒有任何人評判我，我真正想要的是什麼？」那個第一個浮現的答案，就是了。`,
+        `這個問題沒有標準答案，但你能問出來，代表你已經在認真看待自己了。\n\n👉 **可以做的事：** 今天晚上花五分鐘，把這個問題用手機備忘錄記下來，然後三天後再看一次——你會發現你自己給了自己一個新的答案。`,
+        `欸，你知道嗎，能問出這個問題，代表你比你自己以為的更了解自己喔。\n\n👉 **給你一個方向：** 你剛才說的，不是在說他，是在說你在乎的東西。把那個東西找出來，你就知道下一步怎麼走了。`
+      ];
+      return defaults[Math.floor(Math.random() * defaults.length)];
+    }
+
+    function renderResults() {
+      try {
+      const zodiac = ZODIAC[appState.zodiacSign] || ZODIAC['aries'];
+      const zw = getZwStar(appState.zodiacSign || 'aries') || getZwStar('aries');
+      const scenario = appState.currentScenario || 'workplace';
+      const czMap = CZ[scenario] || CZ['workplace'];
+      const cz = czMap[appState.czType] || czMap[0];
+      const charName = getCharacterInfo().name;
+
+      // 加權依戀風格投票（多行為 + 文字情感偵測）
+      const atVotes = { anxious: 0, avoidant: 0, disorg: 0 };
+      appState.selectedBehaviors.forEach(function(b) {
+        const bl = BL[b];
+        if (bl) atVotes[bl.at] = (atVotes[bl.at] || 0) + 1;
+      });
+      const stateText = appState.currentState || '';
+      if (/擔心|害怕|不安|焦慮|緊張/.test(stateText)) atVotes.anxious += 1;
+      if (/算了|懶得|無所謂|不想|獨立/.test(stateText)) atVotes.avoidant += 1;
+      if (/衝突|矛盾|複雜|說不清/.test(stateText)) atVotes.disorg += 1;
+      const topAtKey = Object.entries(atVotes).sort(function(a,b){ return b[1]-a[1]; })[0][0];
+      let behaviorLogic = BL.anxious;
+      if (appState.selectedBehaviors.length > 0) {
+        const topBeh = appState.selectedBehaviors.find(function(b){ return BL[b] && BL[b].at === topAtKey; });
+        behaviorLogic = BL[topBeh] || BL[appState.selectedBehaviors[0]] || BL.anxious;
+      } else {
+        behaviorLogic = BL[topAtKey] || BL.anxious;
+      }
+      appState.attachmentType = topAtKey;
+      appState.adlerType = behaviorLogic.ad;
+
+      const attachData = ATTACH[behaviorLogic.at];
+      const unsaidItems = UNSAID_DB[appState.currentScenario][appState.currentSubOption] || UNSAID_DB[appState.currentScenario].default;
+      const unsaid = unsaidItems[Math.floor(Math.random() * unsaidItems.length)];
+
+      const atDesc = {
+        anxious: '焦慮型', avoidant: '迴避型', disorg: '混亂型', secure: '安全型'
+      };
+
+      // ---- ZODIAC ELEMENT TONE ----
+      const fireZodiacs = ['aries', 'leo', 'sagittarius'];
+      const waterZodiacs = ['cancer', 'scorpio', 'pisces'];
+      const earthZodiacs = ['taurus', 'virgo', 'capricorn'];
+      const element = fireZodiacs.includes(appState.zodiacSign) ? 'fire'
+        : waterZodiacs.includes(appState.zodiacSign) ? 'water'
+        : earthZodiacs.includes(appState.zodiacSign) ? 'earth'
+        : 'air';
+      const planetData = PLANETS[element];
+
+      // ---- OPENERS by element + state ----
+      const stateSnippet = appState.currentState ? appState.currentState.substring(0, 22) : '';
+      const openers = {
+        fire: stateSnippet
+          ? `好，讓我們開始。你說「${stateSnippet}」——我感覺到你心裡的那股力量，只是現在不知道往哪裡使。`
+          : `你是${zodiac.name}，從來不缺能量——今天，我們來搞清楚這股力量到底從哪裡來，又去了哪裡。`,
+        water: stateSnippet
+          ? `我感覺到了。你說的「${stateSnippet}」，我能感受到背後那層沒說出口的重量。`
+          : `你是${zodiac.name}——情感對你來說是一種語言，但今天，我們來好好翻譯一下你自己。`,
+        earth: stateSnippet
+          ? `好，我們來好好看這件事。你說「${stateSnippet}」——這不是小題大作，你的感覺是真實的。`
+          : `你是${zodiac.name}——但「穩定」有時候也是一種避開自己的方式。今天我們來拆開看看。`,
+        air: stateSnippet
+          ? `有意思。你說「${stateSnippet}」——我注意到你選了這幾個字，這不是偶然的。`
+          : `你是${zodiac.name}，思考是你的母語，但有時候想太多讓你和自己的感受脫了節。今天換個方向，來分析你自己。`
+      };
+      const openMsg = openers[element];
+
+      // ---- ZODIAC NARRATOR intro by element ----
+      const zodiacIntros = {
+        fire: `你是${zodiac.name}，火象。你身上有一種能量——${zodiac.mask}。這是你的強項，也是你最大的功課。`,
+        water: `你是${zodiac.name}，水象。你的內心世界比大多數人都豐富——${zodiac.mask}——但你有沒有停下來問過：這些感受，我都有好好對待過嗎？`,
+        earth: `你是${zodiac.name}，土象。你給人的印象是${zodiac.mask}——但我更想讓你看到你不常承認的那一面。`,
+        air: `你是${zodiac.name}，風象。你的表面是${zodiac.mask}——但風有時候是一種逃脫的方式，飄來飄去，讓人抓不住你，你也抓不住自己。`
+      };
+
+      // ---- SCENARIO LABEL ----
+      const scenarioLabel = appState.currentScenario === 'workplace' ? '職場'
+        : appState.currentScenario === 'romantic' ? '感情' : '家庭';
+
+      // ---- GROWTH OPENER by element ----
+      const growthOpeners = {
+        fire: '好，重點來了。你已經有足夠的能量——現在是把它導向對的方向。',
+        water: '你感受到了很多——現在讓我們把這些感受轉化成前進的動力。',
+        earth: '你是個務實的人，所以我直接說重點，不繞彎子。',
+        air: '你的思考是資源，現在讓我們把分析變成真正的行動。'
+      };
+
+      // ---- PATTERN messages by attachment ----
+      const badPatternMap = {
+        workplace: {
+          anxious: '反覆確認、過度道歉，把能力焦慮投射成對主管認可的依賴',
+          avoidant: '用沉默和低調保護自己，把真實需求藏起來，等別人發現',
+          disorg: '在全力衝刺和自我放棄之間反覆拉扯，自己也不確定下一步',
+          secure: '有時過度依賴穩定的工作節奏，忘了也可以挑戰和突破'
+        },
+        romantic: {
+          anxious: '反覆確認、測試對方的回應，把自己的焦慮投射到關係上',
+          avoidant: '用距離和冷靜保護自己，把真實需求藏起來，等別人猜',
+          disorg: '在靠近和推開之間反覆拉扯，自己也搞不清楚自己想要什麼',
+          secure: '有時過度依賴關係的穩定感，忘了自己也需要獨立的空間'
+        },
+        family: {
+          anxious: '用付出換認可，反覆確認家人的滿意度，把自己累壞了',
+          avoidant: '用忙碌或沉默迴避家庭情感，把真實感受藏在表現背後',
+          disorg: '在討好家人和想逃離之間拉扯，卻不知道自己真正要什麼',
+          secure: '有時把家庭的和諧凌駕於自己的需求，忘了自己也有邊界'
+        }
+      };
+      const badPattern = badPatternMap[appState.currentScenario] || badPatternMap.romantic;
+      const tryInsteadMap = {
+        workplace: {
+          '取悅型': '練習說一次「我需要更多時間」。你的工作節奏和感受，和別人的需求同樣重要。',
+          '迴避型': '試著在一件事上開口尋求幫助。讓同事有機會認識真實、有需求的你。',
+          '控制型': '和主管或同事明確溝通一次期望，你值得一個不用猜測的工作環境。'
+        },
+        romantic: {
+          '取悅型': '說出你自己的需求，哪怕一個小小的需求也好。你的感受和別人一樣重要。',
+          '迴避型': '讓自己被需要是沒關係的。試著開口，讓別人有機會認識真實的你。',
+          '控制型': '給關係一個清楚的期待，你值得一段不用猜來猜去的關係。'
+        },
+        family: {
+          '取悅型': '在家人面前說一次真實的感受，不用包裝，只是說出來。',
+          '迴避型': '和家人分享一個真實的困擾，讓他們有機會靠近你。',
+          '控制型': '允許家庭關係有些不確定性，你不需要掌控所有人的感受。'
+        }
+      };
+      const tryInstead = tryInsteadMap[appState.currentScenario] || tryInsteadMap.romantic;
+      const todayAction = {
+        anxious: '寫下今天你感謝自己的一件事。從自己開始，不是從別人的回應開始。',
+        avoidant: '告訴一個你信任的人，你今天真實的感受是什麼。就說一件事，不用全部。',
+        disorg: '問自己：「我現在真正想要的是什麼？」不是應該要什麼，而是真的想要什麼。',
+        secure: '今天做一件純粹為自己的事，不是為了別人，也不是為了關係。'
+      };
+      const weekGoalMap = {
+        workplace: {
+          anxious: '停止一個過度確認的行為。當你想再問一次「這樣可以嗎」的時候，先停下來，問自己：「我現在是什麼感受？」',
+          avoidant: '允許自己一次不用獨自撐著。接受同事的協助，只說謝謝，不要道歉。',
+          disorg: '觀察自己在職場的拉扯——下次感覺到想逃或想爆發的那一刻，先停三秒。',
+          secure: '找一個真正讓你放鬆的活動，每週至少做一次，和工作表現無關。'
+        },
+        romantic: {
+          anxious: '停止一個測試行為。注意到自己在測試的那一刻，先停下來，問：「我現在是什麼感受？」',
+          avoidant: '允許自己一次不用說「沒關係」或「不用了謝謝」。接受別人的好意，只說謝謝。',
+          disorg: '觀察自己的拉扯模式——下次注意到自己要推開或要靠近的那一刻，先停三秒。',
+          secure: '找一個讓你感到真正放鬆的活動，每週至少做一次，不帶任何目的。'
+        },
+        family: {
+          anxious: '停止一個為家人確認情緒的行為。注意到自己在觀察家人臉色時，先停下來問：「我自己現在的感受是什麼？」',
+          avoidant: '允許自己一次在家人面前不逃開。坐下來，就算沉默也好，讓自己在場。',
+          disorg: '觀察自己在家庭裡的拉扯——下次注意到自己想討好或想逃的那一刻，先停三秒。',
+          secure: '找一個讓你真正感到自在的獨處時光，每週至少一次，純粹為自己而存在。'
+        }
+      };
+      const weekGoal = weekGoalMap[appState.currentScenario] || weekGoalMap.romantic;
+      const monthGoalMap = {
+        workplace: {
+          '取悅型': '練習一次對工作說「不」或「我需要更多時間」。從一件小事開始——你的狀態是工作品質的根基。',
+          '迴避型': '主動讓一個同事看見你的一個困難。分享一次，哪怕很小——讓職場關係有真實的底。',
+          '控制型': '找一個信任的同事或主管，說出你內心對工作的一個矛盾或困惑。說出來，比讓它在心裡轉有用。'
+        },
+        romantic: {
+          '取悅型': '練習一次說「不」。從一件小事開始。每次說不，都是在練習：我的感受是真實的。',
+          '迴避型': '主動分享一個你的脆弱——不一定要很大，一個真實的困擾也算。讓人有機會認識真實的你。',
+          '控制型': '找一個你信任的人，說出你內心的矛盾。說出來，比讓它在心裡轉更有用。'
+        },
+        family: {
+          '取悅型': '練習一次在家人面前表達真實的感受，而不是先問「你覺得呢？」每次說出來，都是在練習：我的感受是真實的。',
+          '迴避型': '主動和一位家人分享一個你的脆弱。不用很深，一個真實的困擾就夠了。',
+          '控制型': '找一個家人，說出你對家庭關係中的一個矛盾或委屈。說出來，比在心裡繞圈更有力。'
+        }
+      };
+      const monthGoal = monthGoalMap[appState.currentScenario] || monthGoalMap.romantic;
+      const longGoal = {
+        romantic: '建立一個「我值得被好好對待」的內在標準。不是等別人來告訴你，是你自己先知道。',
+        workplace: '在職場建立一個屬於你自己的核心——不是靠別人的認可，而是你清楚自己的價值。',
+        family: '試著從「我在家裡的角色」轉移到「我是誰」——家庭塑造了你，但不定義你。'
+      };
+
+      // ---- ZW palace by scenario ----
+      const zwPalace = appState.currentScenario === 'workplace' ? zw.palace_work
+        : appState.currentScenario === 'romantic' ? zw.palace_love
+        : zw.palace_fam;
+
+      // ================================================================
+      // BUILD STEPS
+      // ================================================================
+      const steps = [
+        // Step 0: Opening
+        `${renderNarratorBubble(openMsg)}`,
+
+        // Step 1: Your zodiac
+        `<div class="result-section">
+          <h2>⭐ 你的星座能量 — ${zodiac.name}</h2>
+          ${renderNarratorBubble(zodiacIntros[element])}
+          <div class="zodiac-grid">
+            <div class="zodiac-item">
+              <div class="sign">${zodiac.name}</div>
+              <div class="detail">🎭 <strong>你的外在面具：</strong>${zodiac.mask}</div>
+              <div class="detail">💬 <strong>你沒說出口的：</strong><em style="color:var(--accent)">${zodiac.unsaid}</em></div>
+              <div class="detail">🌑 <strong>你的陰影面：</strong>${zodiac.shadow}</div>
+            </div>
+          </div>
+        </div>`,
+
+        // Step 2: ZW star
+        `<div class="result-section">
+          <h2>${zw.emoji} 你的命主星 — ${zw.n}</h2>
+          ${renderNarratorBubble(`你的命主星是「${zw.n}」——${zw.core}。
+
+${zw.self}`)}
+          <div style="margin:8px 0 14px;padding:8px 14px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:11px;color:rgba(255,255,255,0.5);letter-spacing:0.5px;">
+            ${appState.currentScenario === 'workplace'
+              ? '📐 分析宮位：官祿宮（職業性格）× 財帛宮（資源態度）× 僕役宮（同事關係）'
+              : appState.currentScenario === 'romantic'
+              ? '📐 分析宮位：夫妻宮（感情模式）× 福德宮（內在滿足）'
+              : '📐 分析宮位：父母宮（長輩關係）× 田宅宮（歸屬感）× 兄弟宮（童年影響）'}
+          </div>
+          <div class="zodiac-grid">
+            <div class="zodiac-item">
+              <div class="sign">${zw.n} ${zw.emoji}</div>
+              <div class="detail">💫 <strong>你的本質：</strong>${zw.h}</div>
+              <div class="detail">${appState.currentScenario === 'workplace' ? '💼' : appState.currentScenario === 'romantic' ? '💕' : '🏠'} <strong>你在${scenarioLabel}的宮位解析：</strong>${zwPalace}</div>
+            </div>
+          </div>
+        </div>`,
+
+        // Step 2.5: Western astrology planets
+        `<div class="result-section">
+          <h2>🪐 你的星盤能量 — 火星 · 月亮 · 金星</h2>
+          ${renderNarratorBubble(`你的星座元素是${zodiac.element}象，這不只影響你的性格——它也深刻影響你的行動方式、情緒需求、和感情語言。`)}
+          <div style="display:grid;gap:12px;margin-top:16px;">
+            <div style="padding:14px 16px;background:rgba(255,100,50,0.08);border-left:3px solid #ff6432;border-radius:0 8px 8px 0;">
+              <div style="font-size:12px;color:rgba(255,255,255,0.5);letter-spacing:1px;margin-bottom:6px;">🔴 火星 — 你怎麼行動、怎麼衝突</div>
+              <div style="font-size:14px;line-height:1.7;">${planetData.mars}</div>
+            </div>
+            <div style="padding:14px 16px;background:rgba(100,180,255,0.08);border-left:3px solid #64b4ff;border-radius:0 8px 8px 0;">
+              <div style="font-size:12px;color:rgba(255,255,255,0.5);letter-spacing:1px;margin-bottom:6px;">🔵 月亮 — 你的情緒核心、安全感來源</div>
+              <div style="font-size:14px;line-height:1.7;">${planetData.moon}</div>
+            </div>
+            <div style="padding:14px 16px;background:rgba(220,100,255,0.08);border-left:3px solid #dc64ff;border-radius:0 8px 8px 0;">
+              <div style="font-size:12px;color:rgba(255,255,255,0.5);letter-spacing:1px;margin-bottom:6px;">💜 金星 — 你的感情語言、你重視什麼</div>
+              <div style="font-size:14px;line-height:1.7;">${planetData.venus}</div>
+            </div>
+            ${(appState.chartImageWest || appState.chartImageZW) ? (() => {
+              let imgs = '';
+              if (appState.chartImageWest) imgs += '<div><div style="font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:4px;">西洋星盤</div><img src="' + appState.chartImageWest + '" style="max-width:140px;max-height:120px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);"></div>';
+              if (appState.chartImageZW) imgs += '<div><div style="font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:4px;">紫微命盤</div><img src="' + appState.chartImageZW + '" style="max-width:140px;max-height:120px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);"></div>';
+              return '<div style="padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:8px;"><div style="font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:10px;">📎 你上傳的命盤</div><div style="display:flex;gap:12px;flex-wrap:wrap;">' + imgs + '</div><div style="margin-top:10px;font-size:13px;color:rgba(255,255,255,0.6);">' + planetData.rising_hint + '</div></div>';
+            })() : `
+            <div style="padding:12px 14px;background:rgba(255,255,255,0.02);border:1px dashed rgba(255,255,255,0.1);border-radius:8px;font-size:13px;color:rgba(255,255,255,0.4);">
+              ⬆️ 上升星座（Rising Sign）需要精確出生時間才能計算。你可以在表單頁上傳你的星盤，讓我做更完整的解讀。
+            </div>`}
+          </div>
+        </div>`,
+
+        // Step 3: Attachment pattern
+        `<div class="result-section" style="background: linear-gradient(135deg, rgba(156,39,176,0.08), rgba(0,0,0,0)); border: 1px solid rgba(156,39,176,0.2); border-radius: 12px; padding: 24px;">
+          <h2>🪞 你的依戀模式</h2>
+          ${appState.chartImage ? `
+            ${renderNarratorBubble('你上傳了自己的命盤——這代表你不只想看懂外面的世界，你也準備好看懂自己了。')}
+            <div style="text-align:center; margin: 16px 0;">
+              <img src="${appState.chartImage}" alt="你的命盤" style="max-width:100%; max-height:280px; border-radius:12px; opacity:0.92; border:1px solid rgba(156,39,176,0.3);" />
+              <div style="font-size:12px; color:rgba(255,255,255,0.4); margin-top:8px;">你上傳的命盤</div>
+            </div>
+          ` : `
+            ${renderNarratorBubble('你選的那些行為描述，已經說了很多——讓我告訴你我看到了什麼。')}
+          `}
+          <div class="zodiac-grid">
+            <div class="zodiac-item">
+              <div class="detail">💭 <strong>你的依戀模式：</strong>${atDesc[behaviorLogic.at] || '待分析'} — ${attachData ? attachData.desc : ''}</div>
+              <div class="detail">🎯 <strong>你最深的需求：</strong>${behaviorLogic.ne}</div>
+              <div class="detail">😨 <strong>你最底層的恐懼：</strong>${behaviorLogic.fe}</div>
+              <div class="detail" style="margin-top:12px; padding:12px; background:rgba(156,39,176,0.1); border-radius:8px;">💡 <strong>在${scenarioLabel}這個情境裡：</strong>${zw.self}</div>
+            </div>
+          </div>
+        </div>`,
+
+        // Step 4: Your behavior pattern in this scenario
+        `<div class="result-section">
+          <h2>🔍 你在${scenarioLabel}中的模式</h2>
+          ${renderNarratorBubble(attachData
+            ? `你的依戀風格是${atDesc[behaviorLogic.at]}——這不是你的錯，而是你一路走來學到的求生方式。
+
+現在你知道了，你可以開始選擇不同的方式。`
+            : '你的行為模式透露了很多訊息，讓我們好好看清楚。'
+          )}
+          <div class="attachment-timeline">
+            <div class="item">
+              <strong>${attachData ? attachData.name : '你的模式'}</strong>
+              <p>${attachData ? attachData.desc : ''}</p>
+            </div>
+            <div class="item">
+              <strong>在${scenarioLabel}中，你會：</strong>
+              <p>${attachData ? (appState.currentScenario === 'workplace' ? attachData.in_work : appState.currentScenario === 'family' ? attachData.in_family : attachData.in_relation) : ''}</p>
+            </div>
+            <div class="item">
+              <strong>壓力來的時候：</strong>
+              <p>${attachData ? (appState.currentScenario === 'workplace' ? attachData.under_stress_work : appState.currentScenario === 'family' ? attachData.under_stress_family : attachData.under_stress) : ''}</p>
+            </div>
+            <div class="item">
+              <strong>你沒說出口但一直在想的：</strong>
+              <p style="color: var(--accent); font-style: italic; font-size: 15px;">"${unsaid}"</p>
+            </div>
+          </div>
+        </div>`,
+
+        // Step 5: Growth
+        `<div class="result-section">
+          <h2>🌱 你可以怎麼成長</h2>
+          ${renderNarratorBubble(growthOpeners[element])}
+          <div class="interaction-guide">
+            <div class="interaction-guide-item">
+              <strong>✅ 你真正需要的：</strong>
+              <p>${behaviorLogic.ne}</p>
+            </div>
+            <div class="interaction-guide-item">
+              <strong>🚫 你習慣但沒用的模式：</strong>
+              <p>${badPattern[behaviorLogic.at] || badPattern.anxious}</p>
+            </div>
+            <div class="interaction-guide-item">
+              <strong>💡 換個方式試試：</strong>
+              <p>${tryInstead[behaviorLogic.ad] || tryInstead['迴避型']}</p>
+            </div>
+            <div class="interaction-guide-item" style="background: var(--accent-light); padding: 14px; border-radius: 8px; margin-top: 8px;">
+              <strong>🎯 如果你今天只做一件事：</strong>
+              <p style="margin-top: 8px; font-size: 15px;">${todayAction[behaviorLogic.at] || todayAction.anxious}</p>
+            </div>
+          </div>
+          <div class="next-steps" style="margin-top: 20px;">
+            <div class="next-steps-list">
+              <div class="next-steps-item">
+                <strong>① 這一週：</strong>
+                ${weekGoal[behaviorLogic.at] || weekGoal.anxious}
+              </div>
+              <div class="next-steps-item">
+                <strong>② 這一個月：</strong>
+                ${monthGoal[behaviorLogic.ad] || monthGoal['迴避型']}
+              </div>
+              <div class="next-steps-item">
+                <strong>③ 長期：</strong>
+                ${longGoal[appState.currentScenario] || longGoal.romantic}
+              </div>
+            </div>
+          </div>
+        </div>`,
+
+        // Step 6: Summary + share + follow-up
+        `<div class="result-section" id="summarySection" style="background: linear-gradient(135deg, rgba(156,39,176,0.12), rgba(0,0,0,0.3)); border: 1px solid rgba(156,39,176,0.3); border-radius: 16px; padding: 28px;">
+          <h2>✨ 今天的小結</h2>
+          ${renderNarratorBubble(`讀到這裡，我想說一件事——
+
+你願意在這裡停下來看自己，這本身就不容易。大多數人寧願繼續往前跑，也不願意回頭看一眼。
+
+你是${zodiac.name}，你的命主星是${zw.n}，你的依戀模式是${atDesc[behaviorLogic.at] || ''}——這些都是你的地圖，不是你的牢籠。
+
+認識自己，是你能給自己最好的禮物。`)}
+          <div style="margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+            <button class="btn" style="padding: 12px 24px; font-size: 14px;" onclick="shareResult()">📸 截圖 · 儲存這份解讀</button>
+            <button class="btn" style="padding: 12px 24px; font-size: 14px; background: transparent; border: 1px solid var(--border-color);" onclick="goHome()">🔄 換情境，重新探索</button>
+          </div>
+        </div>
+        <div class="follow-up-section">
+          <h3>💬 繼續和 AI 聊</h3>
+          <div id="aiSetupBanner" style="display:none; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:16px; margin-bottom:16px;">
+            <div style="font-size:13px; font-weight:600; margin-bottom:8px;">🤖 串接真實 AI 對話</div>
+            <p style="font-size:12px; color:rgba(255,255,255,0.55); margin-bottom:12px; line-height:1.6;">輸入你的 Claude API Key，讓 AI 根據你的星盤和情境即時回應，而不是固定答案。<br>可到 <a href="https://console.anthropic.com/" target="_blank" style="color:var(--accent);">console.anthropic.com</a> 免費取得。</p>
+            <div style="display:flex; gap:8px;">
+              <input type="password" id="chatApiKeyInput" placeholder="sk-ant-api03-..." style="flex:1; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:8px 12px; color:#fff; font-size:13px; outline:none;">
+              <button onclick="saveChatApiKey()" style="background:var(--accent); border:none; color:#fff; border-radius:8px; padding:8px 16px; font-size:13px; cursor:pointer; white-space:nowrap;">啟用 AI</button>
+            </div>
+          </div>
+          <div class="follow-up-chat" id="followUpChat"></div>
+          <div class="chat-input-wrapper">
+            <input type="text" id="chatInput" placeholder="你現在在想什麼…">
+            <button onclick="submitChat()">送出</button>
+          </div>
+          <div style="text-align: center; margin-top: 20px;">
+            <button onclick="goHome()" style="background: none; border: 1px solid var(--border-color); color: var(--text-secondary); padding: 10px 24px; border-radius: 50px; cursor: pointer; font-size: 13px; transition: all 0.3s;">↩ 重新探索 / 回首頁</button>
+          </div>
+        </div>`
+      ];
+
+      // ================================================================
+      // RENDER INTERACTIVE STEPS
+      // ================================================================
+      const stepHtml = steps.map((stepContent, i) => `
+        <div class="result-step" id="result-step-${i}" style="${i === 0 ? 'display:block;' : 'display:none;'}">
+          ${stepContent}
+          ${i < steps.length - 1 ? `
+            <div style="text-align:center; margin: 24px 0 8px;">
+              <button class="btn btn-continue" onclick="revealNextResultStep(${i})" style="padding: 13px 36px; font-size: 15px; letter-spacing: 0.08em;">繼續 →</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+
+      const charInfo = getCharacterInfo();
+      const faceVid = getCharFaceVideo();
+      const ipHtml = `
+        <div class="result-ip-card-inner">
+          <div class="result-ip-video">
+            <video autoplay loop muted playsinline>
+              <source src="${faceVid}" type="video/mp4">
+            </video>
+          </div>
+          <div class="result-ip-name">${charInfo.name.toUpperCase()}</div>
+          <div class="result-ip-status" id="ipStatusDot">● 正在思考</div>
+        </div>
+      `;
+      document.getElementById('resultContent').innerHTML = `
+        <div class="result-convo-wrap">
+          <div class="result-ip-sidebar">${ipHtml}</div>
+          <div class="result-main-content">
+            <div id="resultSteps">${stepHtml}</div>
+          </div>
+        </div>
+      `;
+      showScreen('s-result');
+
+      // Initialize first step narrators after DOM ready
+      setTimeout(() => {
+        const firstStep = document.getElementById('result-step-0');
+        if (firstStep) activateStepNarrators(firstStep);
+        const dot = document.getElementById('ipStatusDot');
+        if (dot) dot.textContent = '● 正在分析';
+        showAiBannerIfNeeded();
+      }, 400);
+
+      } catch(err) {
+        console.error('renderResults error:', err);
+        showScreen('s-char');
+        setTimeout(() => alert('解讀時發生錯誤，請重新選擇角色試試'), 200);
+      }
+    }
+
+    function revealNextResultStep(currentIdx) {
+      const next = document.getElementById(`result-step-${currentIdx + 1}`);
+      if (!next) return;
+      next.style.display = 'block';
+      next.style.opacity = '0';
+      next.style.transform = 'translateY(24px)';
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          next.style.transition = 'opacity 0.55s ease, transform 0.55s ease';
+          next.style.opacity = '1';
+          next.style.transform = 'translateY(0)';
+        });
+      });
+      setTimeout(() => {
+        next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        activateStepNarrators(next);
+      }, 200);
+      // Update IP status
+      const statuses = ['● 正在分析', '● 解讀星盤', '● 連接紫微', '● 深度分析', '● 整合資料', '● 小結中'];
+      const dot = document.getElementById('ipStatusDot');
+      if (dot) dot.textContent = statuses[Math.min(currentIdx + 1, statuses.length - 1)];
+    }
+
+    function askFollowUp(question, btn) {
+      // 只能點一次
+      if (btn) {
+        btn.disabled = true;
+        btn.style.opacity = '0.4';
+        btn.style.cursor = 'default';
+        btn.style.transform = 'none';
+      }
+
+      const chatContainer = document.getElementById('followUpChat');
+      const response = generateFollowUpResponse(question);
+      const charName = getCharacterInfo().name;
+
+      // 轉換 markdown-like 粗體和換行
+      const formatResponse = (text) => text
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n\n/g, '<br><br>')
+        .replace(/\n/g, '<br>');
+
+      const msgHtml = `
+        <div class="chat-message user" style="margin-bottom: 10px;">你：${question}</div>
+        <div class="chat-message" style="margin-bottom: 20px;">
+          <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">${charName}</div>
+          ${formatResponse(response)}
+        </div>
+      `;
+
+      chatContainer.innerHTML += msgHtml;
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    function submitChat() {
+      const input = document.getElementById('chatInput');
+      const question = input.value.trim();
+      if (!question) return;
+      input.value = '';
+      handleChatMessage(question);
+    }
+
+    function goHome() {
+      stopAllTypewriters();
+      // Reset all state
+      appState.currentScenario = null;
+      appState.currentCharacter = null;
+      appState.currentMusicId = null;
+      appState.currentSubOption = null;
+      appState.birthDate = null;
+      appState.currentState = '';
+      appState.relationFreeText = '';
+      appState.selectedBehaviors = [];
+      appState.chartImage = null;
+      appState.chartImageWest = null;
+      appState.chartImageZW = null;
+      appState.zodiacSign = null;
+      appState.czType = null;
+      appState.zwStar = null;
+      appState.attachmentType = null;
+      appState.adlerType = null;
+      // Reset form fields
+      const bd = document.getElementById('birthDate');
+      const cs = document.getElementById('currentState');
+      if (bd) bd.value = '';
+      if (cs) cs.value = '';
+      // Reset theme
+      document.body.className = '';
+      // Clear char card selections
+      document.querySelectorAll('.char-card').forEach(c => c.classList.remove('selected'));
+      showScreen('s-char');
+    }
+
+    function goToSplash() {
+      const splash = document.getElementById('s-splash');
+      document.querySelectorAll('.screen').forEach(s => { s.classList.remove('active'); s.style.display = ''; });
+      if (splash) { splash.classList.add('active'); splash.style.display = 'flex'; }
+      window.scrollTo(0, 0);
+    }
+
+    function shareResult() {
+      // 提供截圖說明
+      const msg = `📸 截圖分享提示\n\n請使用以下方式截圖：\n• Mac：Shift + Command + 4\n• Windows：Win + Shift + S\n• 手機：側鍵 + 音量鍵\n\n截圖後可以直接分享給朋友！`;
+      alert(msg);
+    }
+
+    // ========== SPLASH ANIMATION TIMELINE ==========
+    function startSplashAnimation() {
+      const titleElements = document.querySelectorAll('.splash-title');
+      const subtitleElements = document.querySelectorAll('.splash-subtitle');
+
+      setTimeout(() => {
+        titleElements[0].classList.add('active');
+      }, 1500);
+
+      setTimeout(() => {
+        titleElements[0].classList.remove('active');
+        titleElements[1].classList.add('active');
+      }, 2800);
+
+      setTimeout(() => {
+        titleElements[1].classList.remove('active');
+        subtitleElements[0].classList.add('active');
+      }, 4200);
+
+      setTimeout(() => {
+        subtitleElements[0].classList.remove('active');
+        subtitleElements[1].classList.add('active');
+      }, 5000);
+
+      setTimeout(() => {
+        subtitleElements[1].classList.remove('active');
+        // Show final question line
+        const finalEl = document.querySelector('.splash-final');
+        if (finalEl) finalEl.classList.add('active');
+      }, 5800);
+
+      setTimeout(() => {
+        const finalEl = document.querySelector('.splash-final');
+        if (finalEl) finalEl.classList.remove('active');
+        document.querySelector('.splash-brand-wrap').style.display = 'block';
+        document.querySelector('.splash-cta').classList.add('visible');
+      }, 8200);
+    }
+
+    // ========== CHARACTER SELF-INTRO ==========
+    const charIntroData = {
+      tina: {
+        video: 'char-tina-portrait.mp4',
+        badge: '職場靈魂分析師',
+        name: 'TINA',
+        role: 'Workplace Soul Analyst',
+        speech: '你好，我是 TINA。\n\n你在職場上的每個反應——沉默、迴避、或者衝在最前面——背後都有一個故事。\n\n讓我帶你認識那個在職場裡，沒人看見的你。'
+      },
+      darren: {
+        video: 'char-darren-portrait.mp4',
+        badge: '關係靈魂解讀師',
+        name: 'DARREN',
+        role: 'Relationship Soul Reader',
+        speech: '我是 DARREN。\n\n說真的——感情裡最讓人崩潰的，從來不是另一個人。\n而是你自己那些搞不清楚為什麼會這樣的反應。\n\n我不會說廢話，我只想幫你把那個你一直逃掉的問題——好好正面對上。'
+      },
+      sage: {
+        video: 'char-sage-portrait.mp4',
+        badge: '家族靈魂引導師',
+        name: 'SAGE',
+        role: 'Family Soul Guide',
+        speech: '我是 SAGE。\n\n在家庭這個舞台上，我們每個人都扮演著一個角色——有時候是我們自己選的，有時候不是。\n\n讓我帶你去認識，那個在家裡真實的你。'
+      }
+    };
+
+    function showCharIntro(charKey, onDone) {
+      const data = charIntroData[charKey];
+      const overlay = document.getElementById('charIntroOverlay');
+      const video = document.getElementById('charIntroVideo');
+
+      // Play with sound once, then loop muted
+      video.src = data.video;
+      video.loop = false;
+      video.muted = false;
+      video.volume = 0.85;
+      video.load();
+      const _playAttempt = video.play();
+      if (_playAttempt !== undefined) {
+        _playAttempt.catch(() => {
+          video.muted = true;
+          video.loop = true;
+          video.play().catch(() => {});
+        });
+      }
+      video.onended = function() {
+        video.muted = true;
+        video.loop = true;
+        video.play().catch(() => {});
+        video.onended = null;
+      };
+
+      // Set text fields
+      document.getElementById('charIntroBadge').textContent = data.badge;
+      document.getElementById('charIntroName').textContent = data.name;
+      document.getElementById('charIntroRole').textContent = data.role;
+
+      // Clear speech for typewriter
+      const speechEl = document.getElementById('charIntroSpeech');
+      speechEl.textContent = '';
+
+      // Show overlay
+      overlay.classList.remove('dismissing');
+      overlay.classList.add('active');
+
+      // Typewriter effect — start after content animates in (0.35s delay)
+      const text = data.speech;
+      let idx = 0;
+      const typeSpeed = 35;
+      const typeDelay = setTimeout(() => {
+        const typeInterval = setInterval(() => {
+          if (idx < text.length) {
+            speechEl.textContent += text[idx];
+            idx++;
+          } else {
+            clearInterval(typeInterval);
+          }
+        }, typeSpeed);
+        overlay._typeInterval = typeInterval;
+      }, 500);
+
+      // Enter button — user must click manually to proceed
+      const skipBtn = document.getElementById('charIntroSkip');
+      skipBtn.onclick = () => {
+        clearTimeout(typeDelay);
+        if (overlay._typeInterval) clearInterval(overlay._typeInterval);
+        dismissCharIntro(overlay, onDone);
+      };
+    }
+
+    function dismissCharIntro(overlay, onDone) {
+      overlay.classList.add('dismissing');
+      setTimeout(() => {
+        overlay.classList.remove('active', 'dismissing');
+        const video = document.getElementById('charIntroVideo');
+        video.pause();
+        video.src = '';
+        if (onDone) onDone();
+      }, 400);
+    }
+
+
+    // ========== GALAXY BACKGROUND ==========
+    function initGalaxy() {
+      const canvas = document.getElementById('galaxyCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      resize();
+      window.addEventListener('resize', resize);
+      const stars = Array.from({length: 220}, () => ({
+        x: Math.random(), y: Math.random(),
+        r: Math.random() * 1.4 + 0.2,
+        op: Math.random() * 0.65 + 0.2,
+        tw: Math.random() * Math.PI * 2,
+        sp: Math.random() * 0.008 + 0.003
+      }));
+      // Extra bright stars
+      const bright = Array.from({length: 15}, () => ({
+        x: Math.random(), y: Math.random(), r: Math.random() * 2.5 + 1.5,
+        op: Math.random() * 0.5 + 0.5, tw: Math.random() * Math.PI * 2, sp: 0.004
+      }));
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        // Nebula glow 1
+        const g1 = ctx.createRadialGradient(canvas.width*0.45, canvas.height*0.38, 0, canvas.width*0.45, canvas.height*0.38, canvas.width*0.38);
+        g1.addColorStop(0, 'rgba(90,20,130,0.13)');
+        g1.addColorStop(0.6, 'rgba(40,8,80,0.06)');
+        g1.addColorStop(1, 'transparent');
+        ctx.fillStyle = g1; ctx.fillRect(0,0,canvas.width,canvas.height);
+        // Nebula glow 2
+        const g2 = ctx.createRadialGradient(canvas.width*0.7, canvas.height*0.6, 0, canvas.width*0.7, canvas.height*0.6, canvas.width*0.3);
+        g2.addColorStop(0, 'rgba(20,40,100,0.1)');
+        g2.addColorStop(1, 'transparent');
+        ctx.fillStyle = g2; ctx.fillRect(0,0,canvas.width,canvas.height);
+        frame++;
+        // Draw stars
+        [...stars, ...bright].forEach(s => {
+          s.tw += s.sp;
+          const op = s.op * (0.65 + 0.35 * Math.sin(s.tw));
+          ctx.beginPath();
+          ctx.arc(s.x * canvas.width, s.y * canvas.height, s.r, 0, Math.PI*2);
+          ctx.fillStyle = `rgba(255,255,255,${op})`;
+          ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    // ========== TTS ==========
+    let _ttsEnabled = true;
+    function speakText(text, charOverride) {
+      if (!_ttsEnabled || !window.speechSynthesis) return;
+      const plain = text.replace(/<[^>]+>/g,'').replace(/&quot;/g,'"').replace(/&#39;/g,"'").substring(0, 220);
+      if (!plain.trim()) return;
+      const char = charOverride || appState.currentCharacter || 'tina';
+      const isDarren = char === 'darren';
+      const doSpeak = () => {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(plain);
+        utt.lang = isDarren ? 'zh-CN' : 'zh-TW';
+        if (isDarren) {
+          utt.rate = 0.84; utt.pitch = 0.55; utt.volume = 0.92;
+          const voices = speechSynthesis.getVoices();
+          const maleVoice = voices.find(v => /yunxi|kangkang|xiaochen|zhiwei|yunyang/i.test(v.name))
+            || voices.find(v => v.lang === 'zh-CN' && /male|man|he\b/i.test(v.name))
+            || voices.find(v => v.lang === 'zh-TW' && /male|man|he\b/i.test(v.name))
+            || voices.find(v => /google.*zh.*male/i.test(v.name))
+            || voices.find(v => v.lang === 'zh-CN')
+            || voices.find(v => v.lang === 'zh-TW')
+            || voices.find(v => v.lang.startsWith('zh')) || null;
+          if (maleVoice) utt.voice = maleVoice;
+        } else {
+          utt.rate = 0.9; utt.pitch = 1.05; utt.volume = 0.82;
+          const voices = speechSynthesis.getVoices();
+          const voice = voices.find(v => v.lang === 'zh-TW')
+            || voices.find(v => v.lang === 'zh-CN')
+            || voices.find(v => v.lang.startsWith('zh')) || null;
+          if (voice) utt.voice = voice;
+        }
+        // iOS workaround: resume if paused
+        if (speechSynthesis.paused) speechSynthesis.resume();
+        try { speechSynthesis.speak(utt); } catch(e) {}
+        // iOS Chrome bug: sometimes hangs, nudge it
+        setTimeout(() => {
+          if (speechSynthesis.speaking && !speechSynthesis.paused) return;
+          try { speechSynthesis.pause(); speechSynthesis.resume(); } catch(e) {}
+        }, 500);
+      };
+      const voices = speechSynthesis.getVoices();
+      if (voices.length > 0) {
+        doSpeak();
+      } else {
+        speechSynthesis.onvoiceschanged = () => { doSpeak(); speechSynthesis.onvoiceschanged = null; };
+      }
+    }
+
+    // ========== TYPEWRITER FOR NARRATOR TEXTS ==========
+    // Track all active intervals so we can cancel on back
+    if (!window._twIntervals) window._twIntervals = [];
+    if (!window._twTimers) window._twTimers = [];
+
+    function stopAllTypewriters() {
+      if (window._twIntervals) { window._twIntervals.forEach(iv => clearInterval(iv)); window._twIntervals = []; }
+      if (window._twTimers) { window._twTimers.forEach(t => clearTimeout(t)); window._twTimers = []; }
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+    }
+
+    function activateStepNarrators(stepEl) {
+      const narrs = stepEl.querySelectorAll('.narrator-text.tw-pending');
+      let idx = 0;
+      function next() {
+        if (idx >= narrs.length) return;
+        const el = narrs[idx];
+        el.classList.remove('tw-pending');
+        el.classList.add('tw-active');
+        const raw = el.getAttribute('data-speak') || el.textContent;
+        const cleanRaw = raw.replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+        if (idx === 0) speakText(cleanRaw);
+        // Typewriter on plain text, then restore HTML
+        const htmlContent = el.innerHTML;
+        const plainText = el.textContent.trim();
+        el.textContent = '';
+        let i = 0;
+        const speed = Math.max(12, Math.min(30, 2500 / plainText.length));
+        const iv = setInterval(() => {
+          if (i < plainText.length) {
+            el.textContent += plainText[i]; i++;
+          } else {
+            clearInterval(iv);
+            el.innerHTML = htmlContent; // restore formatted HTML
+            idx++;
+            const t = setTimeout(next, 350);
+            window._twTimers.push(t);
+          }
+        }, speed);
+        window._twIntervals.push(iv);
+      }
+      next();
+    }
+
+    // ========== SMART LOCAL RESPONSE ==========
+    function generateSmartResponse(question) {
+      const zodiac = ZODIAC[appState.zodiacSign] || {};
+      const zw = getZwStar(appState.zodiacSign || 'leo');
+      const at = appState.attachmentType || 'anxious';
+      const scenario = appState.currentScenario;
+      const q = question;
+      const atStyle = {
+        anxious: '你很在意別人的回應，這讓你敏感，也讓你很細心',
+        avoidant: '你習慣用距離保護自己，但距離有時候也隔開了你真正想要的',
+        disorg: '你內心有兩股力量在拉扯——一個想靠近，一個想逃——這很正常，也很值得好好面對',
+        secure: '你的穩定感是你的強項，但有時候太穩了，反而讓你錯過一些真實的感受'
+      };
+      const scLabel = {workplace:'職場',romantic:'感情',family:'家庭'};
+      const sc = scLabel[scenario] || '這個情境';
+
+      const patterns = [
+        {
+          test: (q) => /為什麼|原因|怎麼會/.test(q),
+          reply: () => `這個「為什麼」背後，通常有一個你還沒給自己的答案。
+
+以你${zodiac.name ? '是' + zodiac.name + '、' : ''}${zw ? zw.n + '命主星的特質——' + zw.core + '——' : ''}${atStyle[at]}。
+
+${sc}裡，這個模式不是今天才有的。
+
+👉 試試這樣：把你的「為什麼」改成「我需要什麼才能____」，看看你填進去的是什麼。`
+        },
+        {
+          test: (q) => /怎麼辦|怎麼做|應該|建議/.test(q),
+          reply: () => {
+            const steps = {
+              workplace: `在職場，最有效的第一步通常不是改變別人，而是弄清楚你自己真正的邊界在哪裡。你可以先問自己：「我現在接受的這些，是我真的願意的，還是因為不敢說不？」`,
+              romantic: `感情裡沒有標準答案，但有一個方向：先把自己照顧好，再去照顧關係。你現在能為自己做的最小的一步是什麼？`,
+              family: `家庭的問題通常不是誰對誰錯，而是大家都帶著自己的傷在說話。你能做的一步：把你的感受說出來，不用解釋，不用辯護，就說你感覺到什麼。`
+            };
+            return `${steps[scenario] || steps.romantic}
+
+👉 ${zodiac.name || '你'}的直覺通常是對的——你現在的直覺告訴你什麼？`;
+          }
+        },
+        {
+          test: (q) => /害怕|擔心|恐懼|不安/.test(q),
+          reply: () => `你說的這個「害怕」——它是有意義的。不要趕走它，先問它：「你在保護我什麼？」
+
+${zodiac.unsaid ? '以你的個性，「' + zodiac.unsaid + '」這件事一直在你心底。' : ''}
+
+${at === 'anxious' ? '你的擔心不是多餘的，只是有時候它比實際情況放大了三倍。' : at === 'avoidant' ? '你的恐懼讓你想逃，但逃開的代價是你永遠不知道另一個結果。' : '這個害怕，是你過去學到的保護機制——它曾經救過你，但現在也許可以放鬆一點。'}
+
+👉 今天，你願意對這個恐懼說一句話嗎？哪怕只是「我看到你了」。`
+        },
+        {
+          test: (q) => /累|疲|沒力|放棄/.test(q),
+          reply: () => `這種累是真實的。不是你不夠努力，是你一直在努力一件需要休息的事。
+
+${zw ? '你的' + zw.n + '命主星說的是「' + zw.core + '」——這本來就是一個耗能的特質。' : ''}
+
+在${sc}裡，你可能一直在給、一直在撐，卻很少讓自己被接住。
+
+👉 今天，你可以給自己做一件「只為你自己」的事嗎？不是為了任何人，不是為了任何結果，就是為了讓你喘一口氣。`
+        },
+      ];
+
+      for (const p of patterns) {
+        if (p.test(q)) {
+          const r = p.reply();
+          return r;
+        }
+      }
+
+      // Default
+      const defaults = [
+        `你問的這個問題，讓我覺得你已經比你自己意識到的更清楚了。
+
+${zodiac.name ? '以' + zodiac.name + '的特質，' : ''}${at === 'anxious' ? '你的敏感是一份禮物，只是有時候它讓你太用力了。' : at === 'avoidant' ? '你的獨立是力量，但也讓你錯過了一些人想靠近你的機會。' : '你的複雜不是問題，是你在成長。'}
+
+👉 如果這個問題有一個你不怕說出口的答案，那個答案會是什麼？`,
+        `嗯，我聽到了。有時候我們問問題，不是真的需要答案，而是需要被聽見。
+
+${zw ? '你的' + zw.n + '的本質是「' + zw.h.substring(0, 30) + '...」' : ''}
+
+在${sc}這個情境裡，你最近的感受，其實已經在告訴你很多事了。
+
+👉 閉眼三秒，問自己：「我今天最真實的感受是什麼？」那個第一個浮現的答案，就是了。`,
+      ];
+      return defaults[Math.floor(Math.random() * defaults.length)];
+    }
+
+    // ========== LLM INTEGRATION ==========
+    const _chatHistory = [];
+    const _DEFAULT_KEY = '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';
+
+    async function callLLM(userMsg) {
+      const key = localStorage.getItem('srApiKey') || _DEFAULT_KEY;
+      if (!key) return null;
+      const zodiac = ZODIAC[appState.zodiacSign] || {};
+      const zw = getZwStar(appState.zodiacSign || 'leo');
+      const charName = getCharacterInfo().name;
+      const scenario = appState.currentScenario;
+      const sys = `你是 ${charName}，一個${scenario === 'workplace' ? '職場' : scenario === 'romantic' ? '感情' : '家庭'}心理師兼自我探索引導師。
+你是 ${appState.currentCharacter === 'darren' ? 'DARREN，感情心理師，說話直接有溫度、帶點男性直覺的語氣，不拐彎抹角' : appState.currentCharacter === 'sage' ? 'SAGE，家族靈魂引導師，說話沉穩、有歲月感，像長者但不說教' : 'TINA，職場心理師，說話清晰有力、直接進入核心，不廢話'}。
+用繁體中文，像真實諮商師對話，不用條列，不說「作為AI」。
+用戶背景：星座 ${zodiac.name || ''}，命主星 ${zw ? zw.n : ''}，情境 ${appState.currentScenario === 'workplace' ? '職場' : appState.currentScenario === 'romantic' ? '感情' : '家庭'}，依戀模式 ${appState.attachmentType || ''}${appState.currentState ? '，自述「' + appState.currentState.substring(0,40) + '」' : ''}。
+每次80-160字，不冗長。包含一個具體建議用👉開頭。說話帶感情，不機械。`;
+      try {
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            'x-api-key': key,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true'
+          },
+          body: JSON.stringify({
+            model: 'claude-haiku-4-5-20251001',
+            max_tokens: 280,
+            system: sys,
+            messages: _chatHistory.slice(-8).concat([{role:'user',content:userMsg}])
+          })
+        });
+        if (!res.ok) return null;
+        const d = await res.json();
+        return d.content?.[0]?.text || null;
+      } catch(e) { return null; }
+    }
+
+    async function handleChatMessage(question) {
+      if (!question.trim()) return;
+      const chatEl = document.getElementById('followUpChat');
+      const charName = getCharacterInfo().name;
+
+      // User bubble
+      const userBubble = document.createElement('div');
+      userBubble.className = 'chat-msg-user';
+      userBubble.textContent = question;
+      chatEl.appendChild(userBubble);
+
+      // Thinking indicator
+      const thinkEl = document.createElement('div');
+      thinkEl.className = 'chat-thinking';
+      thinkEl.innerHTML = '<span></span><span></span><span></span>';
+      chatEl.appendChild(thinkEl);
+      chatEl.scrollTop = chatEl.scrollHeight;
+
+      _chatHistory.push({role:'user', content:question});
+
+      // Try LLM, fallback to smart local
+      let response = await callLLM(question);
+      if (!response) {
+        await new Promise(r => setTimeout(r, 900));
+        response = generateSmartResponse(question);
+      }
+      _chatHistory.push({role:'assistant', content:response});
+
+      // Remove thinking
+      thinkEl.remove();
+
+      // AI response bubble with typewriter
+      const aiBubble = document.createElement('div');
+      aiBubble.className = 'chat-msg-ai';
+      const nameEl = document.createElement('div');
+      nameEl.className = 'chat-ai-name';
+      nameEl.textContent = charName.toUpperCase();
+      const textEl = document.createElement('div');
+      aiBubble.appendChild(nameEl);
+      aiBubble.appendChild(textEl);
+      chatEl.appendChild(aiBubble);
+      chatEl.scrollTop = chatEl.scrollHeight;
+
+      // Speak + typewrite
+      speakText(response);
+      const plain = response.replace(/\*\*(.*?)\*\*/g,'$1');
+      let i = 0;
+      const speed = Math.max(14, Math.min(28, 2200 / plain.length));
+      const iv = setInterval(() => {
+        if (i < plain.length) {
+          textEl.textContent += plain[i]; i++;
+          chatEl.scrollTop = chatEl.scrollHeight;
+        } else {
+          clearInterval(iv);
+          textEl.innerHTML = response
+            .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+            .replace(/\n\n/g,'<br><br>')
+            .replace(/\n/g,'<br>');
+        }
+      }, speed);
+    }
+
+    // ========== API KEY SETUP ==========
+    function saveChatApiKey() {
+      const val = document.getElementById('chatApiKeyInput')?.value?.trim();
+      if (!val) return;
+      localStorage.setItem('srApiKey', val);
+      const banner = document.getElementById('aiSetupBanner');
+      if (banner) {
+        banner.innerHTML = '<div style="text-align:center;color:rgba(255,255,255,0.7);font-size:13px;padding:4px 0;">✅ AI 已啟用，開始聊吧</div>';
+        setTimeout(() => { banner.style.display = 'none'; }, 2000);
+      }
+    }
+    function showAiBannerIfNeeded() {
+      // Key is built-in, banner not needed
+      const banner = document.getElementById('aiSetupBanner');
+      if (banner) banner.style.display = 'none';
+    }
+    // Legacy modal support
+    function openApiModal() { showAiBannerIfNeeded(); }
+    function closeApiModal() {}
+    function saveApiKey() {
+      const val = document.getElementById('apiKeyInput')?.value?.trim();
+      if (val) localStorage.setItem('srApiKey', val);
+      else localStorage.removeItem('srApiKey');
+    }
+
+
+    // ========== INITIALIZATION ==========
+    document.addEventListener('DOMContentLoaded', () => {
+      initParticles();
+      initGalaxy();
+      // Pre-load voices for TTS
+      if (window.speechSynthesis) {
+        speechSynthesis.getVoices();
+        speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+      }
+      // Attempt music autoplay
+      setTimeout(() => {
+        const aud = document.getElementById('musicAudio');
+        if (aud) aud.play().catch(() => {});
+      }, 600);
+      // Music on any first interaction
+      const _startMusic = () => {
+        const aud = document.getElementById('musicAudio');
+        if (aud && aud.paused) aud.play().catch(() => {});
+        document.removeEventListener('click', _startMusic);
+        document.removeEventListener('touchstart', _startMusic);
+      };
+      document.addEventListener('click', _startMusic);
+      document.addEventListener('touchstart', _startMusic);
+      startSplashAnimation();
+
+      document.addEventListener('change', (e) => {
+        if (e.target.name === 'subOption') {
+          appState.currentSubOption = e.target.value;
+          renderBehaviorChecklist();
+        }
+      });
+    });
+  </script>
+  <!-- CHARACTER SELF-INTRO OVERLAY -->
+  <div id="charIntroOverlay" class="char-intro-overlay">
+    <div class="char-intro-bg-video">
+      <video id="charIntroVideo" autoplay loop playsinline></video>
+      <div class="char-intro-veil"></div>
+    </div>
+    <div class="char-intro-content">
+      <div class="char-intro-badge" id="charIntroBadge"></div>
+      <div class="char-intro-name" id="charIntroName"></div>
+      <div class="char-intro-role" id="charIntroRole"></div>
+      <div class="char-intro-speech" id="charIntroSpeech"></div>
+      <button class="char-intro-skip" id="charIntroSkip">進入，認識我自己 →</button>
+    </div>
+  </div>
+
+  <!-- API KEY MODAL -->
+  <button class="api-key-btn" onclick="openApiModal()" title="AI設定">⚙</button>
+  <div class="api-modal-overlay" id="apiModal" onclick="if(event.target===this)closeApiModal()">
+    <div class="api-modal">
+      <h3>🤖 AI 對話設定</h3>
+      <p>輸入你的 Anthropic API Key，開啟真正的 AI 對話模式。沒有的話也可以使用內建智慧回應。</p>
+      <input type="password" id="apiKeyInput" class="api-key-input" placeholder="sk-ant-api03-..." />
+      <div class="api-modal-btns">
+        <button class="btn btn-primary" onclick="saveApiKey()" style="padding:9px 20px;font-size:14px;">儲存</button>
+        <button class="btn" onclick="closeApiModal()" style="padding:9px 20px;font-size:14px;background:transparent;border:1px solid rgba(255,255,255,0.2);">取消</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
